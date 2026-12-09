@@ -19,3 +19,6 @@ Application pilot preparation now has a no-model-call command (node experiment/p
 
 ## Application preparation verified
 Operator reported successful preparation from commit 553acd0c628bc72a46f250a87a836b01ec039fb3: dependencies installed, pilot allocation C01/D01/A01/B01, paired prompt hashes match. Preserve the original local manifest and allocation; no model calls or feature execution occurred. CI passed: https://github.com/aqeelakbar/ai-code-quality-experiment/actions/runs/48290518749. Isolation remains false and manifest remains unauthorised. Added a synthetic local isolation diagnostic; not a complete isolation attestation.
+
+## Isolation gate failed
+Operator supplied diagnostic output: inside write allowed, outside read allowed, outside write allowed, isolation_verified=false. The synthetic sibling is under macOS temporary storage; do not generalise to the whole host. Recorded in isolation-preflight.json. See experiment/isolation-plan.md. No feature run authorised; original schedule retained.

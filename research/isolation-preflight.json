@@ -1,0 +1,12 @@
+{
+  "source": "Operator-supplied synthetic diagnostic summary",
+  "diagnostic_commit": "92a7e68b598dfaa9e1e2d27d382fd1706a3451c3",
+  "status": "outside_access_observed",
+  "inside_write": "allowed",
+  "outside_read": "allowed",
+  "outside_write": "allowed",
+  "isolation_verified": false,
+  "diagnostic_only": true,
+  "scope": "Synthetic sibling directory under macOS temporary directory; not a test of arbitrary host paths",
+  "feature_execution_authorised": false
+}

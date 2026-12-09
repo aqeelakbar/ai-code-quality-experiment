@@ -10,3 +10,6 @@ Pilot budgets, evaluator completion, independent holdouts, snapshot evaluation, 
 
 ## Local isolation diagnostic
 Run node experiment/isolation-preflight.mjs from the research repository. This uses one disposable Codex turn to run a synthetic filesystem probe. It does not open the prepared feature package, actual personal files or credentials. It checks whether a normal tool command can read/write a synthetic sibling file and write inside its workspace. Results are based on command events, not the agent's final claim. A denied synthetic probe is NOT proof of full isolation; network policy, alternate tools, credentials, host mounts, other sessions and repeated-run separation remain to be verified. If outside access is observed, do not run application agents on the ordinary host setup. Use a dedicated isolated environment; do not weaken sandboxing. No automatic feature execution or manifest authorisation occurs. Private evidence stays local.
+
+## Isolation diagnostic outcome
+The local probe returned outside_access_observed. See [isolation plan](isolation-plan.md) and research/isolation-preflight.json. The existing prepared package is retained but unauthorised. Use a dedicated isolated execution environment and verify its actual boundaries before any feature runs.
