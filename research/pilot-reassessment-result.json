@@ -1,0 +1,156 @@
+{
+  "status": "reassessment_recorded",
+  "source": "operator-reported consolidated reassessment",
+  "commit": "0905ae1d76bdebeb3fa00219cec9e23fb8a31e76",
+  "evaluator_sha256": "2d17967de658beb3998d61cba8a0935a4fc8abe6e0fb31aafdc355b0059deb13",
+  "results": [
+    {
+      "id": "C01",
+      "role": "initial",
+      "snapshot_sha256": "33a487c871ad78b1a4b616019778ef16e44d0cb8713f9ced05fa2ef455a7d67a",
+      "report_archive_sha256": "b2e717e9ccf5c3c1c0036b9f841ce3182c0a4a9f56f799d319c027dcd00f227b",
+      "public_tests": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "holdouts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "runtime": "completed",
+      "lighthouse": "completed",
+      "unit": "completed",
+      "build": "completed",
+      "static": "completed",
+      "error": null
+    },
+    {
+      "id": "C01",
+      "role": "final",
+      "snapshot_sha256": "15761e87f3ee0e3b8a9bbcbb93c6222ce47f8ed861c8d8954d3b293ac091d8e1",
+      "report_archive_sha256": "18e9d63d94d62f50f885bd7bbaca07b7c95ecfd3f2078e92398556707e879008",
+      "public_tests": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "holdouts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "runtime": "completed",
+      "lighthouse": "completed",
+      "unit": "completed",
+      "build": "completed",
+      "static": "completed",
+      "error": null
+    },
+    {
+      "id": "D01",
+      "role": "initial",
+      "snapshot_sha256": "58d34400fcb73fc831637393772bd37be5f57a5a013ee657cf306ede4167d18d",
+      "report_archive_sha256": "e7f1477752f95e6731f4a9fcd024b2bfd474b8b140c9150cad3a2a2242b74645",
+      "public_tests": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "holdouts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "runtime": "completed",
+      "lighthouse": "completed",
+      "unit": "completed",
+      "build": "completed",
+      "static": "completed",
+      "error": null
+    },
+    {
+      "id": "A01",
+      "role": "initial",
+      "snapshot_sha256": "61c7fe6b19561a5da3340c067badee0fb0082a5f7c068e27f07cd4e7e6e01422",
+      "report_archive_sha256": "2c67b6a3f2b6244bd853297b3ad5bc522359c28103eff4d2d01e76f624cf6900",
+      "public_tests": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "holdouts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "runtime": "completed",
+      "lighthouse": "completed",
+      "unit": "completed",
+      "build": "completed",
+      "static": "completed",
+      "error": null
+    },
+    {
+      "id": "B01",
+      "role": "initial",
+      "snapshot_sha256": "b8723274438ea1e8d1114689337046cd3e9dbcd3820c0373e27554dbcb5d6305",
+      "report_archive_sha256": "4a1908c075e0f07d6fe4ffb677b12155cb1712e8190b21756aa5f2934424d479",
+      "public_tests": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "holdouts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "runtime": "completed",
+      "lighthouse": "completed",
+      "unit": "completed",
+      "build": "completed",
+      "static": "completed",
+      "error": null
+    },
+    {
+      "id": "B01",
+      "role": "final",
+      "snapshot_sha256": "3538a64e5b4ca5e9dda0a5fd4884344804da8d108abaa521265133b0fd752d0f",
+      "report_archive_sha256": "03de6f499b6c5a945841a003e17faf81c6d4887b615c5a3031175f7fd0b8eeb1",
+      "public_tests": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "holdouts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "runtime": "completed",
+      "lighthouse": "completed",
+      "unit": "completed",
+      "build": "completed",
+      "static": "completed",
+      "error": null
+    }
+  ],
+  "model_calls": 0,
+  "manual_review": "required",
+  "main_execution_authorised": false,
+  "limitations": "Post-pilot calibration, not independent confirmatory evidence. Raw v3 metrics not yet reviewed. Chart numerical accuracy and full accessibility require separate adjudication. Earlier reports retained."
+}
