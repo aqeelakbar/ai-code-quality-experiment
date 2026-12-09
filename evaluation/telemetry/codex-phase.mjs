@@ -21,9 +21,12 @@ for(const suffix of ['stdout.jsonl','stderr.log','metadata.json','event-receipts
  let exists=true;try{await access(path(suffix))}catch(e){if(e.code!=='ENOENT')throw e;exists=false}if(exists)throw new Error('Evidence already exists: '+suffix);
 }
 const version=await new Promise((ok,bad)=>{let s='';const p=spawn('codex',['--version']);p.stdout.on('data',d=>s+=d);p.on('error',bad);p.on('close',c=>c===0?ok(s.trim()):bad(new Error('version check failed')))});
+const restricted=process.env.EXPERIMENT_RESTRICT_TOOLS==='1';
+const disabledFeatures=['apps','plugins','remote_plugin','tool_suggest','skill_search','plugin_sharing','multi_agent','hooks','goals','memories'];
 const args=['exec'];
 if(mode==='resume')args.push('resume');
 args.push('--ignore-user-config','--skip-git-repo-check','--model',model,'-c','model_reasoning_effort='+JSON.stringify(effort),'-c','approval_policy="never"','-c','sandbox_mode="workspace-write"','-c','sandbox_workspace_write.network_access=false','--json','--output-last-message',path('last-message.txt'));
+if(restricted)args.push('-c','web_search="disabled"',...disabledFeatures.flatMap(f=>['-c','features.'+f+'=false']));
 if(mode==='resume')args.push(session);
 args.push('-');
 const started=new Date().toISOString(),t0=performance.now();
@@ -57,7 +60,7 @@ await writeFile(path('agent-messages.json'),JSON.stringify({status:messages.leng
 const turns=events.filter(e=>e.type==='turn.completed').map(e=>e.usage);
 const firstEdit=receipts.find(e=>e.type==='item.completed'&&e.item_type==='file_change');
 const thread=events.find(e=>e.type==='thread.started')?.thread_id??null;
-const report={phase,mode,requested_model:model,reasoning_effort:effort,cli_version:version,started,ended:new Date().toISOString(),wall_seconds:elapsed,budget_seconds:budget,timed_out:timedOut,termination_error:killError,exit:result,spawn_error:spawnError,thread_id:thread,resume_thread_matches:mode==='resume'?thread===session:null,raw_completed_turn_usage:turns,prompt_sha256:createHash('sha256').update(prompt).digest('hex'),prompt_bytes:Buffer.byteLength(prompt),requested_sandbox:'workspace-write',requested_approval_policy:'never',requested_tool_network_access:false,agent_message_count:messages.length,exported_last_message_present:lastMessage!==null,first_file_change_receipt_ms:firstEdit?.observed_elapsed_ms??null,receipt_timing_note:'Local receipt of completed event, not exact edit time',compaction_status:'not_assessed',usage_semantics:'unverified',model_calls:null,cost:null,completed_items:events.filter(e=>e.type==='item.completed').map(e=>({id:e.item?.id,type:e.item?.type})),parse_error_count:parseErrors.length};
+const report={phase,mode,requested_model:model,reasoning_effort:effort,cli_version:version,started,ended:new Date().toISOString(),wall_seconds:elapsed,budget_seconds:budget,timed_out:timedOut,termination_error:killError,exit:result,spawn_error:spawnError,thread_id:thread,resume_thread_matches:mode==='resume'?thread===session:null,raw_completed_turn_usage:turns,prompt_sha256:createHash('sha256').update(prompt).digest('hex'),prompt_bytes:Buffer.byteLength(prompt),requested_sandbox:'workspace-write',requested_approval_policy:'never',requested_tool_network_access:false,requested_web_search:restricted?'disabled':null,requested_disabled_features:restricted?disabledFeatures:[],agent_message_count:messages.length,exported_last_message_present:lastMessage!==null,first_file_change_receipt_ms:firstEdit?.observed_elapsed_ms??null,receipt_timing_note:'Local receipt of completed event, not exact edit time',compaction_status:'not_assessed',usage_semantics:'unverified',model_calls:null,cost:null,completed_items:events.filter(e=>e.type==='item.completed').map(e=>({id:e.item?.id,type:e.item?.type})),parse_error_count:parseErrors.length};
 await writeFile(path('metadata.json'),JSON.stringify(report,null,2),{flag:'wx',mode:0o600});
 if(timedOut)process.exitCode=124;
 else if(killError||result.code!==0||turns.length!==1||parseErrors.length||!thread||(mode==='resume'&&thread!==session)||events.some(e=>e.type==='turn.failed'))process.exitCode=1;
