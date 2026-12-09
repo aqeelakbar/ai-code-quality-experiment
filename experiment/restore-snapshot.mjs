@@ -1,5 +1,5 @@
 // Restore a validated data-only snapshot into a NEW directory in the evaluation guest.
-import {mkdir,writeFile,readFile,lstat} from 'node:fs/promises';
+import {mkdir,writeFile,readFile,lstat,chmod} from 'node:fs/promises';
 import {join,dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {verify} from './snapshot.mjs';
@@ -11,6 +11,7 @@ export async function restore(snapshot,dest){
   const p=join(root,e.path);
   await mkdir(dirname(p),{recursive:true,mode:0o700});
   await writeFile(p,Buffer.from(e.data,'base64'),{flag:'wx',mode:0o600});
+  await chmod(p,e.mode);
  }
  return summary;
 }
