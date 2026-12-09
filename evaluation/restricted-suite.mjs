@@ -8,15 +8,15 @@ import {mkdir,readFile,writeFile,lstat,chmod} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {homedir,userInfo} from 'node:os';
-const [snapshotFile,baselineFile,holdoutFile,mode,...rest]=process.argv.slice(2);
-if(!snapshotFile||!baselineFile||!holdoutFile||!['baseline','feature'].includes(mode)||rest.length)throw Error('Usage: restricted-suite.mjs SNAPSHOT TRUSTED_BASELINE PRIVATE_CASES baseline|feature');
+const [snapshotFile,baselineFile,holdoutFile,mode,repeats=mode==='baseline'?'1':'2',...rest]=process.argv.slice(2);
+if(!snapshotFile||!baselineFile||!holdoutFile||!['baseline','feature'].includes(mode)||!(mode==='baseline'?['1']:['2','5']).includes(repeats)||rest.length)throw Error('Usage: restricted-suite.mjs SNAPSHOT TRUSTED_BASELINE PRIVATE_CASES baseline|feature');
 const evaluation=fileURLToPath(new URL('./',import.meta.url)),home=homedir(),controller=userInfo().username;
 const base='/var/lib/experiment-target',ns='experiment-evaluation',target=join(base,'target'),analysis=join(base,'analysis'),tools='/opt/experiment-static';
 const artifacts=join(evaluation,'artifacts');
 await mkdir(artifacts,{mode:0o700});
 const steps=[];let error=null,sourceHash=null,nsCreated=false,previewStarted=false;
 const services=new Set();
-const env={...process.env,TARGET_URL:'http://127.0.0.1:4173',EVALUATION_MODE:mode,REPEATS:mode==='baseline'?'1':'2'};
+const env={...process.env,TARGET_URL:'http://127.0.0.1:4173',EVALUATION_MODE:mode,REPEATS:repeats};
 function checked(bin,args,{cwd=evaluation,seconds=120}={}){
  const r=spawnSync(bin,args,{cwd,encoding:'utf8',timeout:seconds*1000,maxBuffer:8*1024*1024});
  if(r.error||r.status!==0)throw Error(bin+' '+args.slice(0,3).join(' ')+' failed: '+(r.stderr||r.error?.message||r.status));
