@@ -5,7 +5,7 @@ export function generateCases(){
  const cases=[];
  for(const size of [100,1000,10000]){
   const rows=expectedProducts(size),picked=new Set();
-  while(picked.size<2)picked.add(randomInt(size));
+  while(picked.size<2){const i=randomInt(size);if(expectedSelection(size,{query:rows[i].id}).count===1)picked.add(i)}
   for(const index of picked){
    const row=rows[index];
    cases.push({kind:'id',size,query:'  '+row.id.toLowerCase()+'  ',expected:[row.name]});
