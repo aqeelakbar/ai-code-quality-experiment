@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hash,schedule} from './plan.mjs';
+import {verifyPlan,nextRun,pilotBudgets} from './run-plan.mjs';
+const prompts={A:'brief',B:'brief',C:'context',D:'context',validation:'review'};
+const manifest={status:'prepared_not_authorised_to_execute',protocol:'1.4',model:'gpt-6.2-sol',reasoning_effort:'low',cli_version:'codex-cli 0.175.0',node:'v24.21.0',seed:'test',schedule:schedule('test'),prompt_hashes:Object.fromEntries(['A','B','C','D'].map(c=>[c,hash(prompts[c])])),validation_hash:hash(prompts.validation)};
+test('paired prompt hashes and phase assignment',()=>{const p=verifyPlan(manifest,prompts);assert.equal(p.length,4);for(const r of p)assert.equal(r.phases.length,['B','C'].includes(r.condition)?2:1)});
+test('reject tampered prompt, validation or allocation',()=>{assert.throws(()=>verifyPlan(manifest,{...prompts,A:'changed'}));assert.throws(()=>verifyPlan(manifest,{...prompts,validation:'changed'}));assert.throws(()=>verifyPlan({...manifest,schedule:[...manifest.schedule].reverse()},prompts))});
+test('no skips or silent retries',()=>{const p=verifyPlan(manifest,prompts);assert.equal(nextRun(p,[]).id,p[0].id);assert.throws(()=>nextRun(p,[{id:p[0].id,reviewed:false}]));assert.equal(nextRun(p,[{id:p[0].id,reviewed:true}]).id,p[1].id);assert.throws(()=>nextRun(p,[{id:p[1].id,reviewed:true}]))});
+test('provisional budgets fixed for pilot',()=>{assert.equal(pilotBudgets.implementation_seconds,600);assert.equal(pilotBudgets.remediation_seconds,300)});
