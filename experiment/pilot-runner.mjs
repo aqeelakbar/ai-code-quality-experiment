@@ -10,7 +10,7 @@ import {verifyPlan,nextRun,pilotBudgets} from './run-plan.mjs';
 const [input,template,mode,id,...notes]=process.argv.slice(2);
 if(!input||!template||!/^ai-[a-z0-9-]+$/.test(template)||template==='ai-experiment'||!['--verify','--run','--review'].includes(mode)||(mode==='--verify'&&(id||notes.length))||(mode!=='--verify'&&!/^[ABCD]01$/.test(id||''))||(mode==='--run'&&notes.length))throw Error('Usage: pilot-runner.mjs PREPARED_DIRECTORY EVALUATOR_TEMPLATE --verify | --run ID | --review ID NOTES');
 if(process.version!=='v24.21.0')throw Error('Pinned host Node version required');
-const root=await realpath(resolve(input)),repo=fileURLToPath(new URL('../',import.meta.url));
+const root=await realpath(resolve(input)),repo=resolve(fileURLToPath(new URL('../',import.meta.url)));
 if(root===repo||root.startsWith(repo+sep))throw Error('Private evidence must be outside research checkout');
 const control=join(root,'pilot-control'),runsDir=join(root,'pilot-runs');
 const sha=b=>createHash('sha256').update(b).digest('hex');
