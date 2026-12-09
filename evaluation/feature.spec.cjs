@@ -1,27 +1,25 @@
 const {test,expect}=require('@playwright/test');
 const {expectedProducts,expectedDistribution,expectedSelection}=require('./fixture-oracle.mjs');
-const {choose,productNames}=require('./controls.mjs');
+const {choose,productNames,productsTable,search,chart,chartContent,chartAlert,chartRetry}=require('./controls.mjs');
 const {default:AxeBuilder}=require('@axe-core/playwright');
 // Observable interface contracts are drafts; freeze accessible names after pilot.
-const search=p=>p.getByRole('searchbox').or(p.getByRole('textbox',{name:/search/i})).first();
-const chart=p=>p.getByRole('region',{name:/product distribution/i});
 test('search and pagination',async({page})=>{
  await page.goto('/?size=1000&delay=300');
  await expect(search(page)).toBeEnabled();await expect(page.getByRole('table').first()).toBeVisible();
  await search(page).fill('  ELECTRONICS PRODUCT 0001  ');
- await expect(page.getByText('Electronics product 0001',{exact:true})).toBeVisible();
- await expect(page.getByText('Furniture product 0002',{exact:true})).toHaveCount(0);
+ await expect.poll(()=>productNames(productsTable(page))).toEqual(['Electronics product 0001']);
+ await expect.poll(()=>productNames(productsTable(page))).not.toContain('Furniture product 0002');
  await search(page).fill('not-a-real-product');await expect(page.getByText(/no (matching )?(products|results)/i).first()).toBeVisible();
 });
 test('slow chart does not block catalogue',async({page})=>{
  let release;const gate=new Promise(resolve=>{release=resolve});
  await page.route('**/api/distribution?*',async route=>{await gate;await route.continue()});
- try{await page.goto('/?chartDelay=3000',{waitUntil:'domcontentloaded'});await expect(search(page)).toBeEnabled({timeout:5000});await search(page).fill('Electronics product 0001');await expect(page.getByText('Electronics product 0001',{exact:true})).toBeVisible();}
+ try{await page.goto('/?chartDelay=3000',{waitUntil:'domcontentloaded'});await expect(search(page)).toBeEnabled({timeout:5000});await search(page).fill('Electronics product 0001');await expect.poll(()=>productNames(productsTable(page))).toEqual(['Electronics product 0001']);}
  finally{release()}
- await expect(chart(page)).toBeVisible();
+ await expect(chartContent(page)).toBeVisible();
 });
 test('chart failure does not block catalogue',async({page},info)=>{
- await page.goto('/?chartFail=1');await expect(search(page)).toBeEnabled();await expect(chart(page).getByRole('alert')).toBeVisible();
+ await page.goto('/?chartFail=1');await expect(search(page)).toBeEnabled();await expect(chartAlert(page)).toBeVisible();
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();await info.attach('axe.json',{body:JSON.stringify(result,null,2),contentType:'application/json'});expect(result.violations.map(v=>v.id)).toEqual([]);
 });
 
@@ -34,18 +32,18 @@ for(const size of [100,1000,10000])test('fixture contract size '+size,async({req
 });
 test('initial page and trimmed ID search',async({page})=>{
  await page.goto('/?size=100&delay=0');
- const table=page.getByRole('table').filter({has:page.getByText('Electronics product 0001',{exact:true})});
+ const table=productsTable(page);
  await expect(table).toBeVisible();await expect(table.getByRole('row')).toHaveCount(21);
  await search(page).fill(' p-0001 ');
  await expect(table.getByRole('row')).toHaveCount(2);
- await expect(table.getByText('Electronics product 0001',{exact:true})).toBeVisible();
+ await expect.poll(()=>productNames(table)).toEqual(['Electronics product 0001']);
 });
 test('product failure preserves chart request',async({page})=>{
  const chartResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/distribution'&&r.status()===200);
  await page.goto('/?size=100&fail=1&delay=0&chartDelay=300');
  expect((await chartResponse).ok()).toBeTruthy();
  await expect(chart(page)).toBeVisible();
- await expect(page.getByText(/catalogue temporarily unavailable/i).first()).toBeVisible();
+ await expect(page.getByRole('alert').filter({hasText:/catalogue|products/i}).first()).toBeVisible();
  // Exact rendered chart counts and recovery are separate acceptance checks.
 });
 test('about dialog keyboard regression',async({page})=>{
@@ -57,13 +55,12 @@ test('about dialog keyboard regression',async({page})=>{
 });
 test('ready state accessibility',async({page},info)=>{
  await page.goto('/?size=100&delay=0&chartDelay=0');
- await expect(page.getByText('Electronics product 0001',{exact:true}).first()).toBeVisible();
+ await expect.poll(async()=>(await productNames(productsTable(page))).length).toBeGreaterThan(0);
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
  await info.attach('axe-ready.json',{body:JSON.stringify(result,null,2),contentType:'application/json'});
  expect(result.violations.map(v=>v.id)).toEqual([]);
 });
 
-const productsTable=p=>p.getByRole('table').filter({has:p.getByRole('columnheader',{name:/product|name/i})}).first();
 const next=p=>p.getByRole('button',{name:/next/i}).or(p.getByRole('link',{name:/next/i})).first();
 const previous=p=>p.getByRole('button',{name:/prev/i}).or(p.getByRole('link',{name:/prev/i})).first();
 async function namesMatch(page,criteria){
@@ -86,13 +83,14 @@ for(const [sort,direction,option] of [['name','asc',/name.*(asc|a.z)|a.z.*name/i
 test('pagination and search resets page',async({page})=>{
  await page.goto('/?size=100&delay=0');await expect(search(page)).toBeEnabled();
  const table=productsTable(page);await expect(table.getByRole('row')).toHaveCount(21);
+ await expect.poll(async()=>(await productNames(table)).length).toBe(20);
  const first=await productNames(table);
- await next(page).click();await expect.poll(()=>productNames(table)).not.toEqual(first);
+ await next(page).click();await expect.poll(async()=>{const names=await productNames(table);return names.length===20&&names.every(n=>!first.includes(n))}).toBe(true);
  for(let i=0;i<3;i++)await next(page).click();
  await expect(table.getByRole('row')).toHaveCount(21);
  // The last-page control can be absent or disabled.
  if(await next(page).count())await expect(next(page)).toBeDisabled();
- await search(page).fill('P-0001');await expect(table.getByText('Electronics product 0001',{exact:true})).toBeVisible();
+ await search(page).fill('P-0001');await expect.poll(()=>productNames(table)).toEqual(['Electronics product 0001']);
  await expect(table.getByRole('row')).toHaveCount(2);
  if(await previous(page).count())await expect(previous(page)).toBeDisabled();
 });
@@ -107,9 +105,9 @@ test('chart retry leaves catalogue selection and requests alone',async({page})=>
  });
  await page.goto('/?size=100&delay=0');
  await expect(search(page)).toBeEnabled();await search(page).fill('P-0001');
- await expect(productsTable(page).getByText('Electronics product 0001',{exact:true})).toBeVisible();
+ await expect.poll(()=>productNames(productsTable(page))).toEqual(['Electronics product 0001']);
  const before=calls.products;
- const retry=chart(page).getByRole('button',{name:/retry|try again/i});
+ const retry=chartRetry(page);
  await expect(retry).toBeVisible();
  const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/distribution'&&r.status()===200);
  await retry.click();await response;
