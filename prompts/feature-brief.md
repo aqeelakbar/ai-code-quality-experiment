@@ -1,0 +1,2 @@
+# Common feature brief (draft)
+Extend the existing product catalogue with case-insensitive search, category and status filters, sorting, pagination, clear filters, responsive layout, loading, empty and recoverable error states. Search and filters combine; changing either resets pagination. Preserve existing functionality. Provide keyboard-operable controls and meaningful result updates. Use the deterministic product API. Final visual requirements and exact edge cases must be frozen before the pilot ends.

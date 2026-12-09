@@ -1,0 +1,2 @@
+# Engineering context (draft)
+Use React and TypeScript, existing components and CSS custom properties. Prefer reuse to duplication; justify new dependencies. Use semantic HTML, labelled controls, keyboard interaction and meaningful dynamic announcements. Keep data logic separate from rendering. Avoid unnecessary state and effects. Use the existing API contract. This document is accessible to all conditions; C receives it explicitly. Complete the actual component inventory before freezing.

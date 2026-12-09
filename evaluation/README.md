@@ -1,0 +1,2 @@
+# Independent evaluation — not implemented yet
+Keep holdout tests outside the agent workspace. Planned tools: TypeScript, ESLint, Knip, jscpd, Stylelint/PostCSS, Playwright, axe-core, Lighthouse, browser coverage and Git diff. Use immutable snapshots and emit JSON reports. Manual reviews should be blinded and evidence-backed. No grading. Do not launch main runs until these checks and telemetry have been piloted.
