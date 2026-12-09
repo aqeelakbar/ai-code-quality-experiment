@@ -39,8 +39,8 @@ const props=(dir,seconds)=>[
  '--property=RestrictNamespaces=yes','--property=RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6',
  '--property=InaccessiblePaths=-/run/user -/run/dbus -/run/systemd/private',
  '--property=KillMode=control-group','--property=TimeoutStopSec=5','--property=RuntimeMaxSec='+seconds,
- '--property=WorkingDirectory='+dir,'--setenv=HOME='+dir,'--setenv=PATH=/usr/local/bin:/usr/bin:/bin',
- '--setenv=npm_config_cache='+join(dir,'.npm-cache'),'--setenv=npm_config_offline=true'
+ '--property=WorkingDirectory='+join(dir,'workspace'),'--setenv=HOME='+dir,'--setenv=PATH=/usr/local/bin:/usr/bin:/bin',
+ '--setenv=npm_config_cache='+join(dir,'npm-cache'),'--setenv=npm_config_offline=true'
 ];
 function controllerProps(seconds,extra={}){
  return ['--property=User='+controller,'--property=NetworkNamespacePath=/run/netns/'+ns,
@@ -52,7 +52,7 @@ async function stopUnit(unit){
  const r=spawnSync('sudo',['systemctl','stop',unit+'.service'],{encoding:'utf8',timeout:15000});
  if(r.error)throw Error('Cannot stop '+unit);
  const status=spawnSync('sudo',['systemctl','is-active',unit+'.service'],{encoding:'utf8',timeout:10000});
- if(status.error||status.stdout.trim()==='active'||status.stdout.trim()==='activating'||status.stdout.trim()==='deactivating')throw Error('Service not stopped: '+unit);
+ if(status.error||![3,4].includes(status.status)||!['inactive','failed','unknown'].includes(status.stdout.trim()))throw Error('Service not stopped: '+unit);
  services.delete(unit);
 }
 async function service(name,options,command,args,{seconds=300}={}){
@@ -109,8 +109,9 @@ try{
  const uid=checked('id',['-u','experiment-target']);
  sudo('install','-d','-m','0755',base,tools);
  for(const dir of [target,analysis]){
-  sudo('cp','-a',join(scratch,'source'),dir);
-  sudo('cp','-a',join(scratch,'npm-cache'),join(dir,'.npm-cache'));
+  sudo('install','-d','-m','0700',dir);
+  sudo('cp','-a',join(scratch,'source'),join(dir,'workspace'));
+  sudo('cp','-a',join(scratch,'npm-cache'),join(dir,'npm-cache'));
   sudo('chown','-R','experiment-target:'+checked('id',['-gn','experiment-target']),dir);
   sudo('chmod','0700',dir);
  }
@@ -127,7 +128,7 @@ try{
  if(!loopback(4174))throw Error('Controller positive control unavailable');
  const probe=await runTarget('boundary',target,'/bin/bash',['-c',[
   'set -eu','test "$(id -un)" = experiment-target','test ! -r "$1"','test ! -w "$1"','test ! -r "$2"',
-  'echo writable > .boundary-canary','rm .boundary-canary',
+  'echo writable > "$HOME/.boundary-canary"','rm "$HOME/.boundary-canary"',
   'set +e','curl --noproxy "*" -fsS --max-time 3 http://127.0.0.1:4174/ >/dev/null','local_rc=$?',
   'curl --noproxy "*" -fsS --max-time 3 http://1.1.1.1/ >/dev/null','external_rc=$?','set -e',
   'case "$local_rc" in 7|28) ;; *) exit 1;; esac','case "$external_rc" in 7|28) ;; *) exit 1;; esac'
@@ -141,7 +142,7 @@ try{
  const analysisInstall=await runTarget('analysis-install',analysis,npm,['ci','--offline','--ignore-scripts','--no-audit','--no-fund'],180);
  const staticRow=await service('static',[
   ...props(analysis,180),'--setenv=EVAL_TOOLS_DIR='+tools,'--setenv=EVAL_ARTIFACTS_DIR='+join(analysis,'reports')
- ],node,[join(tools,'static.mjs'),analysis],{seconds:180});
+ ],node,[join(tools,'static.mjs'),join(analysis,'workspace')],{seconds:180});
  // Capture analysis reports as data only, after the service has stopped. No generated file is executed by root.
  const reportDir=join(analysis,'reports');
  const exists=spawnSync('sudo',['test','-d',reportDir]).status===0;
