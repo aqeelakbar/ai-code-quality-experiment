@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {schedule,initialPrompt,validateAfter} from './plan.mjs';
+test('repeatable blocked allocation',()=>{const a=schedule('pilot-seed',5);assert.equal(a.length,20);assert.deepEqual(a,schedule('pilot-seed',5));assert.equal(new Set(a.map(x=>x.id)).size,20);for(let i=0;i<20;i+=4)assert.deepEqual(a.slice(i,i+4).map(x=>x.condition).sort(),['A','B','C','D'])});
+test('initial prompt bytes match pairs and no validation assignment disclosed',()=>{const p=c=>initialPrompt('brief',c,'context');assert.equal(p('A'),p('B'));assert.equal(p('C'),p('D'));assert.notEqual(p('A'),p('C'));assert.equal(p('A').includes('context'),false);assert.deepEqual(['A','B','C','D'].map(validateAfter),[false,true,true,false])});
