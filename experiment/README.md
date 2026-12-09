@@ -13,3 +13,6 @@ Run node experiment/isolation-preflight.mjs from the research repository. This u
 
 ## Isolation diagnostic outcome
 The local probe returned outside_access_observed. See [isolation plan](isolation-plan.md) and research/isolation-preflight.json. The existing prepared package is retained but unauthorised. Use a dedicated isolated execution environment and verify its actual boundaries before any feature runs.
+
+## Automated VM preflight
+After applying and verifying the distribution Bubblewrap/AppArmor profile on the clean stopped template, run node experiment/vm-preflight.mjs PREPARED_PILOT_DIRECTORY. It preserves the original schedule, creates a new named clone, checks sandbox and network diagnostics, verifies transfer by archive checksum, installs and builds the candidate baseline in Linux, and runs the disposable telemetry pilot. The test consumes two model turns if prior checks pass. Logs stay in the private pilot directory; the clone is stopped and retained. No feature agent starts. The script is newly implemented and requires live verification. Do not treat passing diagnostic probes as exhaustive isolation. See research/vm-environment.md.

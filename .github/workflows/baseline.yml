@@ -18,6 +18,8 @@ jobs:
         run: node --test evaluation/telemetry/*.test.mjs
       - name: Experiment planning tests
         run: node --test experiment/plan.test.mjs
+      - name: VM preflight syntax check
+        run: node --check experiment/vm-preflight.mjs
       - name: Install starter
         working-directory: starter-app
         run: npm install --no-audit --no-fund

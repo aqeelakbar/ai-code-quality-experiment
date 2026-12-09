@@ -22,3 +22,6 @@ Operator reported successful preparation from commit 553acd0c628bc72a46f250a87a8
 
 ## Isolation gate failed
 Operator supplied diagnostic output: inside write allowed, outside read allowed, outside write allowed, isolation_verified=false. The synthetic sibling is under macOS temporary storage; do not generalise to the whole host. Recorded in isolation-preflight.json. See experiment/isolation-plan.md. No feature run authorised; original schedule retained.
+
+## VM provisioning verified
+Operator confirmed host canary inaccessible, no shared mounts, cloning and file transfer, guest login and model response, Bubblewrap/AppArmor fix on clone and template, and tested DNS restriction. Both instances stopped. See vm-environment.md. Automated fresh clone preflight added; not yet executed. Feature pilots and full evaluator remain outstanding.
