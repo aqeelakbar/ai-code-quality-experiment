@@ -1,16 +1,16 @@
 # AI-assisted code quality experiment
-
 Exploratory comparison of three AI-assisted development workflows, using one model and an identical starting application. No composite grades or rankings.
 
 ## Status
-Protocol v1.1; starter scaffold, not a frozen benchmark. No experimental runs yet.
+Protocol v1.1; catalogue baseline implemented, not yet verified or frozen. No experimental runs yet.
 
 ## Structure
-- `research/`: protocol and measurement definitions
-- `prompts/`: common brief and condition-specific instructions
-- `context/`: initial engineering context
-- `starter-app/`: baseline React application
-- `evaluation/`: independent evaluation scaffold
+- research/: protocol and metrics
+- prompts/: common brief and condition instructions
+- context/: engineering and reuse inventory
+- starter-app/: React catalogue baseline and deterministic API
+- evaluation/: independent evaluation specification
 
-## Before running
-Install dependencies in starter-app, commit the lockfile, finish and test the baseline components, implement independent holdout tests, calibrate performance budgets, verify actual agent telemetry and freeze the model, prompts and baseline commit. Pilot runs are excluded from the main study.
+## Getting started
+cd starter-app; npm install; npm test; npm run build; npm run preview.
+See starter-app/README.md for fixture settings. Do not start the main experiment until dependency lockfile, build, browser checks, independent holdout evaluation, performance budgets and telemetry are verified. Pilot runs are excluded.
