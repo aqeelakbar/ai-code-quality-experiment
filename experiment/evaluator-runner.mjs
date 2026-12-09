@@ -29,12 +29,12 @@ try{
   await mkdir(dirname(dest),{recursive:true});await copyFile(source,dest);
  }
  // Only trusted evaluator files; no telemetry, prompts or credentials.
- for(const name of ['package.json','playwright.config.mjs','baseline.spec.mjs','feature.spec.mjs','controls.mjs','fixture-oracle.mjs','static.mjs','eslint.config.mjs','runtime.mjs','performance.mjs','run-suite.mjs'])await copyFile(join(repo,'evaluation',name),join(stage,'evaluation',name));
+ for(const name of ['package.json','playwright.config.mjs','baseline.spec.mjs','feature.spec.mjs','controls.mjs','fixture-oracle.mjs','static.mjs','eslint.config.mjs','runtime.mjs','performance.mjs','run-suite.mjs','tool-process.mjs'])await copyFile(join(repo,'evaluation',name),join(stage,'evaluation',name));
  const archive=join(out,'input.tar');
  await step('archive','tar',['-cf',archive,'-C',stage,'.']);
  const digest=sha(await readFile(archive));
  attempted=true;
- await step('create','limactl',['start','--name='+id,'--vm-type=vz','--mount-none','--cpus=4','--memory=4','--disk=20','--tty=false','template:ubuntu-24.04']);
+ await step('create','limactl',['start','--name='+id,'--vm-type=vz','--mount-none','--cpus=4','--memory=4','--disk=20','--containerd=none','--tty=false','template:ubuntu-24.04']);
  await shell('environment',[
   'set -euo pipefail','test "$(uname -m)" = aarch64','test -z "$(printenv SSH_AUTH_SOCK || true)"','test -z "$(findmnt -rn -t virtiofs,9p,fuse.sshfs || true)"',
   'test ! -e "$HOME/.codex/auth.json"','test ! -e "$HOME/.codex"','test -z "$(printenv OPENAI_API_KEY || true)"','umask 077','mkdir '+guest,

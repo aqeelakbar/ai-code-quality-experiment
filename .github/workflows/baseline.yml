@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22.16.0'
       - name: Telemetry normalization tests
-        run: node --test evaluation/telemetry/*.test.mjs evaluation/fixture-oracle.test.mjs
+        run: node --test evaluation/telemetry/*.test.mjs evaluation/fixture-oracle.test.mjs evaluation/tool-process.test.mjs
       - name: Experiment planning tests
         run: node --test experiment/*.test.mjs
       - name: VM preflight syntax check
