@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'.',testMatch:'*.spec.mjs',workers:1,retries:0,timeout:30000,reporter:[['list'],['json',{outputFile:'artifacts/playwright.json'}]],use:{baseURL:process.env.TARGET_URL||'http://127.0.0.1:4173',browserName:'chromium',viewport:{width:1280,height:800},trace:'retain-on-failure',screenshot:'only-on-failure'},outputDir:'artifacts/test-output'});

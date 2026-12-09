@@ -1,0 +1,63 @@
+name: Verify baseline
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Install starter
+        working-directory: starter-app
+        run: npm install --no-audit --no-fund
+      - name: Unit tests
+        working-directory: starter-app
+        run: npm test
+      - name: Production build
+        working-directory: starter-app
+        run: npm run build
+      - name: Install evaluator
+        working-directory: evaluation
+        run: npm install --no-audit --no-fund
+      - name: Install browser
+        working-directory: evaluation
+        run: npx playwright install --with-deps chromium
+      - name: Start preview
+        working-directory: starter-app
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/catalogue-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/catalogue-preview.log
+          exit 1
+      - name: Browser baseline
+        working-directory: evaluation
+        run: npm run baseline
+      - name: Static analysis smoke test
+        if: always()
+        working-directory: evaluation
+        run: npm run static
+      - name: Lighthouse smoke test
+        if: success()
+        working-directory: evaluation
+        env:
+          REPEATS: '1'
+        run: npm run performance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-evidence
+          path: |
+            evaluation/artifacts/
+            starter-app/package-lock.json
+            evaluation/package-lock.json
+            /tmp/catalogue-preview.log

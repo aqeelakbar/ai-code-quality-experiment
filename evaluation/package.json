@@ -1,0 +1,23 @@
+{
+  "name": "independent-evaluation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "baseline": "playwright test baseline.spec.mjs",
+    "feature": "playwright test feature.spec.mjs",
+    "performance": "node performance.mjs",
+    "static": "node static.mjs"
+  },
+  "dependencies": {
+    "@playwright/test": "1.51.1",
+    "@axe-core/playwright": "4.10.2",
+    "lighthouse": "12.4.0",
+    "chrome-launcher": "1.0.0",
+    "postcss": "8.5.3",
+    "typescript": "5.7.3",
+    "knip": "5.46.0",
+    "jscpd": "4.0.5",
+    "eslint": "9.22.0",
+    "typescript-eslint": "8.26.0"
+  }
+}
