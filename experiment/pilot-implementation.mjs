@@ -9,12 +9,13 @@ import {verifyPlan,pilotBudgets} from './run-plan.mjs';
 const [input,condition,ticket,...rest]=process.argv.slice(2);
 if(!input||!condition||!ticket||rest.length)throw Error('Internal runner: use pilot-runner.mjs');
 const root=await realpath(resolve(input)),repo=fileURLToPath(new URL('../',import.meta.url));
-const approval=JSON.parse(await readFile(ticket,'utf8'));
+const policyOnly=condition==='--policy-check';
+const approval=policyOnly?null:JSON.parse(await readFile(ticket,'utf8'));
 const m=JSON.parse(await readFile(join(root,'manifest.json'),'utf8'));
 const prompts=Object.fromEntries(await Promise.all(['A','B','C','D','validation'].map(async c=>[c,await readFile(join(root,'prompts',c+'.txt'),'utf8')])));
 const run=verifyPlan(m,prompts).find(r=>r.id===condition);
-if(!run||approval.status!=='pilot_authorised'||approval.id!==condition||approval.initial_prompt_sha256!==run.initial_prompt_sha256||resolve(ticket)!==join(root,'pilot-runs',condition,'ticket.json'))throw Error('Invalid pilot authorisation');
-const out=join(dirname(ticket),'implementation'),id='ai-exp-pilot-'+randomBytes(4).toString('hex'),guest='/tmp/'+id;
+if(!policyOnly&&(!run||approval.status!=='pilot_authorised'||approval.id!==condition||approval.initial_prompt_sha256!==run.initial_prompt_sha256||resolve(ticket)!==join(root,'pilot-runs',condition,'ticket.json')))throw Error('Invalid pilot authorisation');
+const out=policyOnly?resolve(ticket):join(dirname(ticket),'implementation'),id='ai-exp-pilot-'+randomBytes(4).toString('hex'),guest='/tmp/'+id;
 await mkdir(out,{mode:0o700});
 const checks=[],snapshots={},phases=[];let telemetry=null,attempted=false,error=null,phaseAttempts=0;
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -66,8 +67,8 @@ async function phase(label,body,budget,session=null){
  const args=[guest+'/codex-phase.mjs',guest+'/workspace',guest+'/'+label+'.prompt.txt',guest+'/evidence',label,m.model,m.reasoning_effort,session?'resume':'fresh'];
  if(session){if(!/^[a-f0-9-]{36}$/i.test(session))throw Error('Invalid session ID');args.push(session)}
  phaseAttempts++;
- let recorderError=null,checkpointError=null,evidenceError=null,meta=null,toolEvents=[];
- try{await shell(label,'EXPERIMENT_RESTRICT_TOOLS=1 EXPERIMENT_PHASE_SECONDS='+budget+' node '+args.join(' '),{seconds:budget+60,expected:[0,1,124]})}catch(e){recorderError=String(e)}
+ let recorderStatus=null,recorderError=null,checkpointError=null,evidenceError=null,meta=null,toolEvents=[];
+ try{recorderStatus=(await shell(label,'EXPERIMENT_RESTRICT_TOOLS=1 EXPERIMENT_PHASE_SECONDS='+budget+' node '+args.join(' '),{seconds:budget+60,expected:[0,1,124]})).status}catch(e){recorderError=String(e)}
  const role=label==='implementation'?'initial':'final';
  try{snapshots[role]=(await exportSnapshot(role,guest+'/workspace')).info}catch(e){checkpointError=String(e)}
  try{
@@ -79,8 +80,8 @@ async function phase(label,body,budget,session=null){
    if(event.item&&/(mcp|web_search|tool_search|dynamic_tool|collab|computer_use|browser_tool)/i.test(event.item.type||''))toolEvents.push({type:event.item.type,id:event.item.id??null});
   }
  }catch(e){evidenceError=String(e)}
- const row={phase:label,recorder_error:recorderError,snapshot_error:checkpointError,evidence_error:evidenceError,observed_external_tool_events:toolEvents,completed:false,timed_out:meta?.timed_out??null,thread_id:meta?.thread_id??null,wall_seconds:meta?.wall_seconds??null};
- row.completed=!recorderError&&!checkpointError&&!evidenceError&&!toolEvents.length&&meta?.exit?.code===0&&!meta.timed_out&&!meta.termination_error&&!meta.parse_error_count&&meta.raw_completed_turn_usage?.length===1&&meta.prompt_sha256===sha(body)&&meta.requested_web_search==='disabled'&&JSON.stringify(meta.requested_disabled_features)===JSON.stringify(features)&&(!session||meta.thread_id===session);
+ const row={phase:label,recorder_status:recorderStatus,recorder_error:recorderError,snapshot_error:checkpointError,evidence_error:evidenceError,observed_external_tool_events:toolEvents,completed:false,timed_out:meta?.timed_out??null,thread_id:meta?.thread_id??null,wall_seconds:meta?.wall_seconds??null};
+ row.completed=recorderStatus===0&&/^[a-f0-9-]{36}$/i.test(meta?.thread_id||'')&&!recorderError&&!checkpointError&&!evidenceError&&!toolEvents.length&&meta?.exit?.code===0&&!meta.timed_out&&!meta.termination_error&&!meta.parse_error_count&&meta.raw_completed_turn_usage?.length===1&&meta.prompt_sha256===sha(body)&&meta.requested_web_search==='disabled'&&JSON.stringify(meta.requested_disabled_features)===JSON.stringify(features)&&(!session||meta.thread_id===session);
  phases.push(row);
  await writeFile(join(out,'phase-journal.json'),JSON.stringify(phases,null,2),{mode:0o600});
  return row;
@@ -89,6 +90,7 @@ try{
  await step('plan',process.execPath,[join(repo,'experiment','feature-plan.mjs'),root]);
  attempted=true;await step('clone','limactl',['clone','ai-experiment',id,'--mount-none','--start','--tty=false']);
  await toolPolicy();
+ if(!policyOnly){
  await shell('workspace','umask 077; mkdir -p '+guest+'/workspace '+guest+'/evidence');
  const stage=join(out,'baseline-stage');await mkdir(stage,{mode:0o700});
  for(const f of m.baseline_files){const source=join(root,'baseline',f.path),dest=join(stage,f.path);if(sha(await readFile(source))!==f.sha256)throw Error('Baseline changed');await mkdir(dirname(dest),{recursive:true});await copyFile(source,dest)}
@@ -116,10 +118,11 @@ try{
    telemetry={phases:rows,total_tokens:rows.reduce((n,r)=>n+r.total_tokens,0),total_wall_seconds:rows.reduce((n,r)=>n+r.wall_seconds,0)};
   }catch(e){error='Accounting unresolved: '+String(e)}
  }else error='One or more phases incomplete; retained available evidence, no retry';
+ }
 }catch(e){error=String(e)}
 finally{
  if(attempted)try{await step('stop','limactl',['stop',id],{seconds:210})}catch(e){error=[error,String(e)].filter(Boolean).join('; ')}
- const report={status:error?'implementation_incomplete':'implementation_captured',id:condition,checks,snapshots,phases,telemetry,error,phase_attempts:phaseAttempts,main_execution_authorised:false,isolation_verified:false,limitations:'Requested and inspected tool configuration, tested shell routes and audited observed JSONL tool event types. Hidden or unobserved provider tools not attested. Partial evidence retained where export succeeds.'};
+ const report={status:policyOnly?(error?'policy_check_failed':'policy_check_passed'):(error?'implementation_incomplete':'implementation_captured'),id:condition,checks,snapshots,phases,telemetry,error,phase_attempts:phaseAttempts,main_execution_authorised:false,isolation_verified:false,limitations:'Requested and inspected tool configuration, tested shell routes and audited observed JSONL tool event types. Hidden or unobserved provider tools not attested. Partial evidence retained where export succeeds.'};
  await writeFile(join(out,'summary.json'),JSON.stringify(report,null,2),{flag:'wx',mode:0o600});
  console.log(JSON.stringify({status:report.status,id:condition,phase_attempts:phaseAttempts,snapshots:Object.keys(snapshots),error},null,2));if(error)process.exitCode=1;
 }
