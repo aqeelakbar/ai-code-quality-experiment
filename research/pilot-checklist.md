@@ -37,3 +37,6 @@ Added opt-in phase watchdog inside the recorder, streaming stdout/stderr/event r
 
 ## Live integration check implemented
 Operator reported 18 unit tests passing at 67837aaa3e6fb766fee2f1e075119754c7bb67fb; CI passed (48299687797). Added disposable live mode to consolidated runner, with delayed prompt delivery, bounded recorder phases, host-side snapshot/evidence export, explicit session continuity and calculator assertions plus accounting. Live verification outstanding; no feature run authorised. Independent evaluator and private holdouts remain separate gates.
+
+## Acceptance coverage expanded
+Added public draft acceptance matrix, semantic UI adapters, combined filters/search, four sort modes, pagination, chart retry isolation and small-viewport evidence. These are not yet verified against feature snapshots; manual adjudication and remaining criteria, private holdouts and separate evaluation environment are outstanding. No feature execution authorised.
