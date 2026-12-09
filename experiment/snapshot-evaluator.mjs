@@ -81,7 +81,8 @@ try{
  await step('export','limactl',['copy','--backend=scp',id+':'+guest+'/reports.tar',reports],{seconds:300});
  archiveHash=await fileHash(reports);
  if(archiveHash!==remoteDigest)throw Error('Report transport hash mismatch');
- await step('export-summary','limactl',['copy','--backend=scp',id+':evaluator-template/evaluation/artifacts/suite-summary.json',join(out,'suite-summary.json')]);
+ await shell('stage-summary','cp "$HOME/evaluator-template/evaluation/artifacts/suite-summary.json" '+guest+'/suite-summary.json');
+ await step('export-summary','limactl',['copy','--backend=scp',id+':'+guest+'/suite-summary.json',join(out,'suite-summary.json')]);
  suite=JSON.parse(await readFile(join(out,'suite-summary.json'),'utf8'));
  if(suite.snapshot_sha256!==expectedHash)throw Error('Evaluation snapshot mismatch');
  if(r.status!=='completed'||suite.error||mode==='baseline'&&!suite.baseline_ready)throw Error('Evaluation incomplete; reports retained');
