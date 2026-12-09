@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-09",
+  "execution_commit": "a6675980de96157c7c2bfeb75cdfab95b82a15f9",
+  "source": "operator-reported synthetic dry run",
+  "status": "dry_run_passed",
+  "unit_tests": {
+    "passed": 9,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "plan",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "clone",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "environment",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "transfer-snapshot.mjs",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "transfer-phase-deadline.mjs",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "implementation",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "capture-initial",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "export-initial",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "delayed-validation",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "remediation",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "capture-final",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "export-final",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "name": "deadline",
+      "exit_code": 124,
+      "expected_exit_code": 124
+    },
+    {
+      "name": "stop",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "snapshots": {
+    "initial": {
+      "files": 1,
+      "bytes": 7,
+      "sha256": "f80f65dca4b893203cfac72ad90fe149950891acb62b150f9eb97f9c0096cc7a",
+      "transport_sha256": "f80f65dca4b893203cfac72ad90fe149950891acb62b150f9eb97f9c0096cc7a"
+    },
+    "final": {
+      "files": 1,
+      "bytes": 5,
+      "sha256": "818225d11a36118420bca570130dbe20bf0f224a0f911bd934b36446343654f7",
+      "transport_sha256": "818225d11a36118420bca570130dbe20bf0f224a0f911bd934b36446343654f7"
+    }
+  },
+  "model_calls": 0,
+  "feature_execution_authorised": false,
+  "main_execution_authorised": false,
+  "isolation_verified": false,
+  "limitations": "Synthetic process and snapshot transport only; no feature prompt, live recorder or evaluator executed. Process-group termination is not containment of deliberately detached descendants."
+}

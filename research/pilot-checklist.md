@@ -28,3 +28,6 @@ Operator confirmed host canary inaccessible, no shared mounts, cloning and file 
 
 ## Automated fresh-clone preflight passed — 2026-12-09
 Operator reported all nine steps exited zero at afa3006551646411341bd44d5e80d39a4d21f66f. Native Linux dependency installation, baseline unit tests and build, tested DNS/direct-IP restrictions, two-phase telemetry, explicit session continuity and 48 independent assertions passed. 178209 tokens, 32.61865578 seconds agent wall time, nine recorded usage increments; actual cost unknown. See vm-preflight-result.json. Original allocation retained; no feature execution authorised. Remaining: guarded feature runner with private initial/final snapshot export, actual tool boundary checks, budgets, independent evaluator and holdouts. Raw logs and credentials remain private.
+
+## Consolidated runner synthetic dry run passed
+Operator reported nine passing unit tests and fourteen expected runner outcomes at a6675980de96157c7c2bfeb75cdfab95b82a15f9. Initial and final synthetic snapshots independently hash-verified; delayed validation marker transferred after initial export; initial copy preserved; deadline exit 124 expected; clone stopped. Zero model calls. See runner-dry-run-result.json. No feature runs authorised. Live recorder integration, timeout evidence preservation, tool policy and isolated evaluator remain outstanding.
