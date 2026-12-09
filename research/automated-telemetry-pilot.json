@@ -1,0 +1,42 @@
+{
+  "purpose": "Disposable recorder verification; excluded from feature pilots and main sample",
+  "source": "Operator-supplied automated pilot summary",
+  "status": "passed",
+  "cli_version": "codex-cli 0.175.0",
+  "node_version": "24.21.0",
+  "model_requested": "gpt-6.2-sol",
+  "reasoning_effort": "low",
+  "session_continuity": true,
+  "independent_assertions": 48,
+  "phases": [
+    {
+      "phase": "implementation",
+      "input_tokens": 113856,
+      "cached_input_tokens": 95104,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 303,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 18752,
+      "total_tokens": 114159,
+      "actual_cost": null,
+      "recorded_usage_increments": 5,
+      "wall_seconds": 15.318065791999999
+    },
+    {
+      "phase": "remediation",
+      "input_tokens": 93315,
+      "cached_input_tokens": 82432,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 429,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 10883,
+      "total_tokens": 93744,
+      "actual_cost": null,
+      "recorded_usage_increments": 4,
+      "wall_seconds": 15.890592584
+    }
+  ],
+  "total_tokens": 207903,
+  "total_wall_seconds": 31.208658376,
+  "isolation_verified": false
+}
