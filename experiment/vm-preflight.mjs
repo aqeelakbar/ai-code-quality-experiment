@@ -49,7 +49,7 @@ test "$(node --version)" = v24.21.0
 test "$(codex --version)" = "codex-cli 0.175.0"
 test "$(uname -m)" = aarch64
 test "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns)" = 1
-test -z "${SSH_AUTH_SOCK:-}"
+test -z "$(printenv SSH_AUTH_SOCK || true)"
 test -z "$(findmnt -rn -t virtiofs,9p,fuse.sshfs || true)"
 codex login status
 bwrap --version
