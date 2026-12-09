@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const excluded=new Set(['node_modules','.git','dist']);
 const maxBytes=32*1024*1024,maxFiles=2000;
-function valid(p){return typeof p==='string'&&p.length<=512&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'&&!excluded.has(s)&&!/[\\\\\u0000-\u001f]/.test(s))}
+function valid(p){return typeof p==='string'&&p.length<=512&&p.split('/').every(s=>s&&s!=='.'&&s!=='..'&&!excluded.has(s)&&!Array.from(s).some(c=>c==='\\'||c.charCodeAt(0)<32))}
 export async function capture(root){
  const entries=[];let total=0;
  async function walk(dir,prefix=''){
@@ -23,7 +23,9 @@ export async function capture(root){
    }else throw Error('Unsupported snapshot entry: '+path);
   }
  }
- await walk(resolve(root));
+ const base=resolve(root),st=await lstat(base);
+ if(!st.isDirectory()||st.isSymbolicLink())throw Error('Snapshot root must be a real directory');
+ await walk(base);
  entries.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  return {format:1,entries};
 }
