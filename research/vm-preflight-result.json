@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-09",
+  "source": "operator-reported automated preflight",
+  "execution_commit": "afa3006551646411341bd44d5e80d39a4d21f66f",
+  "status": "preflight_passed",
+  "checks": [
+    {
+      "name": "archive",
+      "exit_code": 0
+    },
+    {
+      "name": "clone",
+      "exit_code": 0
+    },
+    {
+      "name": "environment",
+      "exit_code": 0
+    },
+    {
+      "name": "network",
+      "exit_code": 0
+    },
+    {
+      "name": "guest-directory",
+      "exit_code": 0
+    },
+    {
+      "name": "transfer",
+      "exit_code": 0
+    },
+    {
+      "name": "dependency-and-build",
+      "exit_code": 0
+    },
+    {
+      "name": "live-telemetry",
+      "exit_code": 0
+    },
+    {
+      "name": "stop",
+      "exit_code": 0
+    }
+  ],
+  "telemetry": {
+    "cli_version": "codex-cli 0.175.0",
+    "model_requested": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "session_continuity": true,
+    "independent_assertions": 48,
+    "phases": [
+      {
+        "phase": "implementation",
+        "input_tokens": 82760,
+        "cached_input_tokens": 73088,
+        "uncached_input_tokens": 9672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 325,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 83085,
+        "recorded_usage_increments": 5,
+        "wall_seconds": 15.943926966,
+        "actual_cost": null
+      },
+      {
+        "phase": "remediation",
+        "input_tokens": 94676,
+        "cached_input_tokens": 81408,
+        "uncached_input_tokens": 13268,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 448,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 95124,
+        "recorded_usage_increments": 4,
+        "wall_seconds": 16.674728814,
+        "actual_cost": null
+      }
+    ],
+    "total_tokens": 178209,
+    "total_wall_seconds": 32.61865578
+  },
+  "feature_execution_authorised": false,
+  "isolation_verified": false,
+  "limitations": "Tested shell routes and filesystem configuration only; raw evidence private; no feature prompt or private evaluator transferred. Disposable telemetry pilot excluded from feature and main samples."
+}
