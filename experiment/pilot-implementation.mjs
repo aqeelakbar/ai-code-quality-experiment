@@ -40,6 +40,9 @@ async function exportSnapshot(label,source){
 }
 function decode(s,name){const e=s.entries.find(e=>e.path===name);if(!e)throw Error('Missing '+name);return Buffer.from(e.data,'base64').toString('utf8')}
 const features=['apps','plugins','remote_plugin','tool_suggest','skill_search','plugin_sharing','multi_agent','hooks','goals','memories'];
+function servicePrefix(unit,seconds,cwd){
+ return 'sudo systemd-run --unit='+unit+' --wait --pipe --collect --property=User="$(id -un)" --property=WorkingDirectory='+cwd+' --property=KillMode=control-group --property=TimeoutStopSec=5 --property=RuntimeMaxSec='+seconds+' --setenv=HOME="$HOME" --setenv=PATH=/usr/local/bin:/usr/bin:/bin';
+}
 const restrictions='-c \'web_search="disabled"\' '+features.map(f=>'-c features.'+f+'=false').join(' ');
 async function toolPolicy(){
  const result=await shell('agent-tool-policy',[
@@ -48,12 +51,15 @@ async function toolPolicy(){
   'test -z "$(printenv SSH_AUTH_SOCK || true)"','test -z "$(findmnt -rn -t virtiofs,9p,fuse.sshfs || true)"',
   'test ! -e "$HOME/AGENTS.md"','test ! -e "$HOME/.codex/AGENTS.md"','test ! -e "$HOME/.codex/AGENTS.override.md"',
   'test ! -e /AGENTS.md','test ! -e /tmp/AGENTS.md',
+  'test -z "$(printenv CODEX_HOME || true)" || test "$CODEX_HOME" = "$HOME/.codex"',
   'test ! -d /etc/codex || test -z "$(find /etc/codex -type f -print -quit)"',
   'codex '+restrictions+' features list'
  ].join('\n'));
  for(const f of features){const row=result.stdout.split(/\r?\n/).find(l=>l.trim().split(/\s+/)[0]===f);if(!row||row.trim().split(/\s+/).at(-1)!=='false')throw Error('Feature restriction not confirmed: '+f)}
  const mcp=JSON.parse((await shell('agent-mcp','codex '+restrictions+' mcp list --json')).stdout);
  if(!mcp||typeof mcp!=='object'||Object.keys(mcp).length)throw Error('Unexpected MCP servers');
+ // Verify the same guest-user systemd execution context before any model call.
+ await shell('agent-cgroup-sandbox',servicePrefix('experiment-agent-sandbox',30,'/tmp')+' /usr/local/bin/codex -c \'sandbox_mode="workspace-write"\' -c \'sandbox_workspace_write.network_access=false\' sandbox -- /bin/true',{seconds:45});
  // Repeat the direct-IP/DNS shell checks for this actual clone.
  await shell('agent-network',[
   'set -euo pipefail','ip=$(getent ahostsv4 example.com | awk \'NR==1{print $1}\')','test -n "$ip"',
@@ -68,7 +74,11 @@ async function phase(label,body,budget,session=null){
  if(session){if(!/^[a-f0-9-]{36}$/i.test(session))throw Error('Invalid session ID');args.push(session)}
  phaseAttempts++;
  let recorderStatus=null,recorderError=null,checkpointError=null,evidenceError=null,meta=null,toolEvents=[];
- try{recorderStatus=(await shell(label,'EXPERIMENT_RESTRICT_TOOLS=1 EXPERIMENT_PHASE_SECONDS='+budget+' node '+args.join(' '),{seconds:budget+60,expected:[0,1,124]})).status}catch(e){recorderError=String(e)}
+ const unit='experiment-agent-'+label;
+ try{recorderStatus=(await shell(label,servicePrefix(unit,budget+30,guest+'/workspace')+' --setenv=EXPERIMENT_RESTRICT_TOOLS=1 --setenv=EXPERIMENT_PHASE_SECONDS='+budget+' /usr/local/bin/node '+args.join(' '),{seconds:budget+60,expected:[0,1,124]})).status}catch(e){recorderError=String(e)}
+ // A detached ordinary process still belongs to this service cgroup.
+ // Never checkpoint a workspace while the service may still be running.
+ await shell('quiesce-'+label,'sudo systemctl stop '+unit+'.service 2>/dev/null || true; state=$(sudo systemctl is-active '+unit+'.service 2>/dev/null || true); case "$state" in inactive|failed|unknown) ;; *) exit 1;; esac',{seconds:30});
  const role=label==='implementation'?'initial':'final';
  try{snapshots[role]=(await exportSnapshot(role,guest+'/workspace')).info}catch(e){checkpointError=String(e)}
  try{
@@ -122,7 +132,7 @@ try{
 }catch(e){error=String(e)}
 finally{
  if(attempted)try{await step('stop','limactl',['stop',id],{seconds:210})}catch(e){error=[error,String(e)].filter(Boolean).join('; ')}
- const report={status:policyOnly?(error?'policy_check_failed':'policy_check_passed'):(error?'implementation_incomplete':'implementation_captured'),id:condition,checks,snapshots,phases,telemetry,error,phase_attempts:phaseAttempts,main_execution_authorised:false,isolation_verified:false,limitations:'Requested and inspected tool configuration, tested shell routes and audited observed JSONL tool event types. Hidden or unobserved provider tools not attested. Partial evidence retained where export succeeds.'};
+ const report={status:policyOnly?(error?'policy_check_failed':'policy_check_passed'):(error?'implementation_incomplete':'implementation_captured'),id:condition,checks,snapshots,phases,telemetry,error,phase_attempts:phaseAttempts,main_execution_authorised:false,isolation_verified:false,limitations:'Requested and inspected tool configuration, tested shell routes and audited observed JSONL tool event types. Agent phases run in bounded systemd service control groups; the VM is stopped after each run. Hidden or unobserved provider tools and deliberate service escape are not attested. Partial evidence retained where export succeeds.'};
  await writeFile(join(out,'summary.json'),JSON.stringify(report,null,2),{flag:'wx',mode:0o600});
  console.log(JSON.stringify({status:report.status,id:condition,phase_attempts:phaseAttempts,snapshots:Object.keys(snapshots),error},null,2));if(error)process.exitCode=1;
 }
