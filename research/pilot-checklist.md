@@ -34,3 +34,6 @@ Operator reported nine passing unit tests and fourteen expected runner outcomes 
 
 ## Recorder deadline and evaluator expansion
 Added opt-in phase watchdog inside the recorder, streaming stdout/stderr/event receipts and timeout metadata; exit 124 is intentional and usage is unresolved without a complete turn. Synthetic fake CLI test exercises partial file/events on timeout without model calls. Ordinary process groups only; live integration, detached descendants and private evidence export require verification. Added independent fixture oracle, all supported fixture sizes, ID search, initial page size, dialog regression, product failure/chart response and ready-state axe draft checks. Selectors remain provisional. Exact rendered chart counts, all control combinations, retry isolation, manual checks and isolated evaluator remain gates. No feature execution authorised.
+
+## Live integration check implemented
+Operator reported 18 unit tests passing at 67837aaa3e6fb766fee2f1e075119754c7bb67fb; CI passed (48299687797). Added disposable live mode to consolidated runner, with delayed prompt delivery, bounded recorder phases, host-side snapshot/evidence export, explicit session continuity and calculator assertions plus accounting. Live verification outstanding; no feature run authorised. Independent evaluator and private holdouts remain separate gates.
