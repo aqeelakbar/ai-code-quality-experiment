@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-09",
+  "source": "operator-reported evaluator baseline smoke, third attempt",
+  "execution_code_commit": "09c8d4c76303f3f92c429eb491557e057905fd05",
+  "environment": {
+    "os": "Ubuntu 24.04 ARM64",
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "playwright": "1.51.1",
+    "lighthouse": "12.4.0",
+    "chromium": "134.0.6998.35",
+    "evaluator_candidate_lock_sha256": "e173c5e0a18a3103cd0353691a560dd96fa9367c4958a4042bb967f76bb34681"
+  },
+  "status": "baseline_smoke_passed",
+  "steps": [
+    {
+      "name": "target-install",
+      "status": "completed",
+      "wall_seconds": 1.08750262,
+      "exit_code": 0
+    },
+    {
+      "name": "unit",
+      "status": "completed",
+      "wall_seconds": 0.23311920799999986,
+      "exit_code": 0
+    },
+    {
+      "name": "build",
+      "status": "completed",
+      "wall_seconds": 1.95656357,
+      "exit_code": 0
+    },
+    {
+      "name": "static",
+      "status": "completed",
+      "wall_seconds": 2.197128303,
+      "exit_code": 0
+    },
+    {
+      "name": "preview",
+      "status": "completed",
+      "wall_seconds": null,
+      "exit_code": null
+    },
+    {
+      "name": "browser",
+      "status": "completed",
+      "wall_seconds": 2.761671397,
+      "exit_code": 0
+    },
+    {
+      "name": "runtime",
+      "status": "completed",
+      "wall_seconds": 0.9136108760000007,
+      "exit_code": 0
+    },
+    {
+      "name": "lighthouse",
+      "status": "completed",
+      "wall_seconds": 18.353573899,
+      "exit_code": 0
+    }
+  ],
+  "unit_tests": {
+    "passed": 4,
+    "failed": 0
+  },
+  "browser_tests": {
+    "passed": 3,
+    "failed": 0,
+    "reported_seconds": 2.3
+  },
+  "feature_tests_discovered": 18,
+  "production_build": {
+    "vite_seconds": 0.673,
+    "modules_transformed": 31,
+    "js_kb": 189.37,
+    "js_gzip_kb": 59.98,
+    "css_kb": 1.96,
+    "css_gzip_kb": 0.83
+  },
+  "lighthouse_repeats_per_profile": 1,
+  "quality_verdict": null,
+  "manual_review": "not_assessed",
+  "holdouts": "not_assessed",
+  "feature_execution_authorised": false,
+  "evaluator_frozen": false,
+  "limitations": [
+    "Trusted baseline smoke only; manually recovered evaluation clone, not automatic template-cloning path.",
+    "Static tool completion does not establish absence of findings; raw reports not yet reviewed or exported for this attempt.",
+    "Actual Lighthouse/runtime metric values from successful attempt not supplied.",
+    "Generated snapshot execution boundary, tool restrictions, independent holdouts and pilot calibration remain outstanding."
+  ]
+}
