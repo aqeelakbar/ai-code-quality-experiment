@@ -29,6 +29,15 @@ jobs:
           node --check evaluation/controls.mjs
           node --check evaluation/run-suite.mjs
           node --check experiment/evaluator-runner.mjs
+          node --check experiment/integration-preflight.mjs
+          bash -n experiment/evaluator-boundary.sh
+          node --check experiment/pilot-runner.mjs
+          node --check experiment/pilot-implementation.mjs
+          node --check experiment/snapshot-evaluator.mjs
+          node --check evaluation/restricted-suite.mjs
+          node --check evaluation/holdouts.spec.cjs
+          node --check experiment/restore-snapshot.mjs
+          node --check experiment/private-cases.mjs
       - name: Install starter
         working-directory: starter-app
         run: npm install --no-audit --no-fund
