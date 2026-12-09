@@ -43,3 +43,6 @@ Added public draft acceptance matrix, semantic UI adapters, combined filters/sea
 
 ## Consolidated evaluator baseline smoke implemented
 Single runner provisions fresh unauthenticated VM, verifies original trusted baseline, installs evaluator, runs unit/build/static/browser/runtime/Lighthouse smoke, exports raw reports and candidate evaluator lock. Feature mode deliberately disabled pending target/controller isolation and network policy. Live baseline verification outstanding; no feature/main runs authorised.
+
+## Evaluator loader diagnosis
+Two baseline smoke attempts encountered Playwright discovery timeout. First had orphaned process and ESLint config error; second reported timeout and skipped performance, no remaining processes detected. Minimal CommonJS discovery and execution passed (449 ms), minimal ESM discovery timed out (15 s), direct Chromium launch passed. Convert test entry points and config to CommonJS without changing assertions or package versions; actual suites require discovery and baseline verification. No feature run authorised.

@@ -1,5 +1,5 @@
-import {test,expect} from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+const {test,expect}=require('@playwright/test');
+const {default:AxeBuilder}=require('@axe-core/playwright');
 test('catalogue baseline and accessible dialog',async({page},info)=>{
  await page.goto('/?size=1000&delay=300');
  await expect(page.getByRole('heading',{name:'Product catalogue'})).toBeVisible();

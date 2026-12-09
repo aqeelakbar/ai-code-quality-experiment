@@ -39,7 +39,7 @@ try{
   }else skip('preview','build did not complete');
  }else for(const n of ['unit','build','static','preview'])skip(n,'dependency installation did not complete');
  if(ready){
-  const browserPassed=await step('browser',process.execPath,[join(evaluation,'node_modules','@playwright','test','cli.js'),'test','baseline.spec.mjs','--config',join(evaluation,'playwright.config.mjs')],evaluation);
+  const browserPassed=await step('browser',process.execPath,[join(evaluation,'node_modules','@playwright','test','cli.js'),'test','baseline.spec.cjs','--config',join(evaluation,'playwright.config.cjs')],evaluation);
   if(!browserPassed){skip('runtime','browser smoke failed; avoid contaminated performance measurements');skip('lighthouse','browser smoke failed; avoid contaminated performance measurements');returnAfterBrowser=true;}
   if(!returnAfterBrowser){
   await step('runtime','npm',['run','runtime'],evaluation);

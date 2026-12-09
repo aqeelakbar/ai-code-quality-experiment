@@ -29,7 +29,7 @@ try{
   await mkdir(dirname(dest),{recursive:true});await copyFile(source,dest);
  }
  // Only trusted evaluator files; no telemetry, prompts or credentials.
- for(const name of ['package.json','playwright.config.mjs','baseline.spec.mjs','feature.spec.mjs','controls.mjs','fixture-oracle.mjs','static.mjs','eslint.config.mjs','runtime.mjs','performance.mjs','run-suite.mjs','tool-process.mjs'])await copyFile(join(repo,'evaluation',name),join(stage,'evaluation',name));
+ for(const name of ['package.json','playwright.config.cjs','baseline.spec.cjs','feature.spec.cjs','controls.mjs','fixture-oracle.mjs','static.mjs','eslint.config.mjs','runtime.mjs','performance.mjs','run-suite.mjs','tool-process.mjs'])await copyFile(join(repo,'evaluation',name),join(stage,'evaluation',name));
  const archive=join(out,'input.tar');
  await step('archive','tar',['-cf',archive,'-C',stage,'.']);
  const digest=sha(await readFile(archive));

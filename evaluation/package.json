@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "baseline": "playwright test baseline.spec.mjs",
-    "feature": "playwright test feature.spec.mjs",
+    "baseline": "playwright test baseline.spec.cjs",
+    "feature": "playwright test feature.spec.cjs",
     "performance": "node performance.mjs",
     "static": "node static.mjs",
     "runtime": "node runtime.mjs"

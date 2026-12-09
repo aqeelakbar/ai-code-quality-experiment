@@ -25,7 +25,7 @@ jobs:
           node --check experiment/feature-runner.mjs
           node --check experiment/snapshot.mjs
           node --check experiment/phase-deadline.mjs
-          node --check evaluation/feature.spec.mjs
+          node --check evaluation/feature.spec.cjs
           node --check evaluation/controls.mjs
           node --check evaluation/run-suite.mjs
           node --check experiment/evaluator-runner.mjs

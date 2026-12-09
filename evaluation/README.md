@@ -13,3 +13,6 @@ From research checkout: node experiment/evaluator-runner.mjs PREPARED_PILOT_DIRE
 
 ## Smoke recovery and limitations
 First provisioned evaluation clone completed target install, build, unit, static wrapper, runtime and both Lighthouse smoke profiles; browser CLI exceeded deadline and remained orphaned, final summary missing. ESLint ignored target outside config base; invoke from target cwd with explicit trusted config. Static tool errors now fail wrapper and are distinguished from findings. Browser CLI launched directly with global timeout, tool process group bounded and logs streamed, stage journal saved; skip runtime/Lighthouse if browser smoke fails to avoid contaminated measurements. Root cause of browser CLI stall not established. Knip generated dist candidate still requires explicit source-only classification; do not count it as redundant source. Preserve first evidence. No feature run authorised.
+
+## Playwright loader workaround
+On Node 24.21.0 / Playwright 1.51.1 / Ubuntu ARM64, minimal CommonJS discovery and execution passed, while minimal ESM config/spec discovery timed out. Use CommonJS config and spec entry points; retain synchronous ESM helpers (Node require(esm) support) and existing assertions. Exact underlying loader defect not established. Validate discovery for both actual suites before running baseline. No dependency version changes.

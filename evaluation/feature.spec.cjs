@@ -1,7 +1,7 @@
-import {test,expect} from '@playwright/test';
-import {expectedProducts,expectedDistribution,expectedSelection} from './fixture-oracle.mjs';
-import {choose,productNames} from './controls.mjs';
-import AxeBuilder from '@axe-core/playwright';
+const {test,expect}=require('@playwright/test');
+const {expectedProducts,expectedDistribution,expectedSelection}=require('./fixture-oracle.mjs');
+const {choose,productNames}=require('./controls.mjs');
+const {default:AxeBuilder}=require('@axe-core/playwright');
 // Observable interface contracts are drafts; freeze accessible names after pilot.
 const search=p=>p.getByRole('searchbox').or(p.getByRole('textbox',{name:/search/i})).first();
 const chart=p=>p.getByRole('region',{name:/product distribution/i});
