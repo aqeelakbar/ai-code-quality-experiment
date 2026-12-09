@@ -40,3 +40,6 @@ Operator reported 18 unit tests passing at 67837aaa3e6fb766fee2f1e075119754c7bb6
 
 ## Acceptance coverage expanded
 Added public draft acceptance matrix, semantic UI adapters, combined filters/search, four sort modes, pagination, chart retry isolation and small-viewport evidence. These are not yet verified against feature snapshots; manual adjudication and remaining criteria, private holdouts and separate evaluation environment are outstanding. No feature execution authorised.
+
+## Consolidated evaluator baseline smoke implemented
+Single runner provisions fresh unauthenticated VM, verifies original trusted baseline, installs evaluator, runs unit/build/static/browser/runtime/Lighthouse smoke, exports raw reports and candidate evaluator lock. Feature mode deliberately disabled pending target/controller isolation and network policy. Live baseline verification outstanding; no feature/main runs authorised.

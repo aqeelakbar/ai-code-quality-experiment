@@ -27,6 +27,8 @@ jobs:
           node --check experiment/phase-deadline.mjs
           node --check evaluation/feature.spec.mjs
           node --check evaluation/controls.mjs
+          node --check evaluation/run-suite.mjs
+          node --check experiment/evaluator-runner.mjs
       - name: Install starter
         working-directory: starter-app
         run: npm install --no-audit --no-fund
