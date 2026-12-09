@@ -8,8 +8,8 @@ import {spawnSync} from 'node:child_process';
 import {verify} from './snapshot.mjs';
 import {validateCases} from './private-cases.mjs';
 import {runTool} from '../evaluation/tool-process.mjs';
-const [input,template,snapshotFile,output,mode,expectedHash,...rest]=process.argv.slice(2);
-if(!input||!template||!/^ai-[a-z0-9-]+$/.test(template)||template==='ai-experiment'||!snapshotFile||!output||!['baseline','feature'].includes(mode)||!/^[a-f0-9]{64}$/.test(expectedHash||'')||rest.length)throw Error('Internal runner: use pilot-runner.mjs');
+const [input,template,snapshotFile,output,mode,expectedHash,profile='pilot',...rest]=process.argv.slice(2);
+if(!input||!template||!/^ai-[a-z0-9-]+$/.test(template)||template==='ai-experiment'||!snapshotFile||!output||!['baseline','feature'].includes(mode)||!/^[a-f0-9]{64}$/.test(expectedHash||'')||!['pilot','main-initial','main-final','main-baseline'].includes(profile)||(profile==='main-baseline'&&mode!=='baseline')||(profile.startsWith('main-')&&profile!=='main-baseline'&&mode!=='feature')||rest.length)throw Error('Internal runner: use pilot-runner.mjs');
 const root=await realpath(resolve(input)),repo=fileURLToPath(new URL('../',import.meta.url)),out=resolve(output);
 if(!out.startsWith(root+sep))throw Error('Output must be private');
 const parent=await realpath(resolve(out,'..'));
@@ -42,7 +42,7 @@ try{
  const inventory=new Map(baseline.data.entries.map(e=>[e.path,e.sha256]));
  if(inventory.size!==manifest.baseline_files.length||manifest.baseline_files.some(f=>inventory.get(f.path)!==f.sha256))throw Error('Trusted cache seed differs from baseline manifest');
  if(mode==='baseline'&&target.info.sha256!==baseline.info.sha256)throw Error('Baseline mode requires trusted baseline snapshot');
- const cases=await readFile(join(control,'holdouts.json'));validateCases(JSON.parse(cases));
+ const cases=await readFile(join(profile==='pilot'?control:join(root,'main-control'),'holdouts.json'));validateCases(JSON.parse(cases));
  for(const dir of ['inputs','evaluation','experiment'])await mkdir(join(stage,dir),{mode:0o700});
  await writeFile(join(stage,'inputs','target.json'),target.raw,{mode:0o600});
  await writeFile(join(stage,'inputs','baseline.json'),baseline.raw,{mode:0o600});
@@ -72,7 +72,7 @@ try{
   'iptables --version','ip6tables --version'
  ].join('\n'),{seconds:300});
  console.log('=== isolated evaluation suite ===');
- const r=await runTool('limactl',['shell',id,'bash','-c','cd "$HOME/evaluator-template/evaluation" && node restricted-suite.mjs ../inputs/target.json ../inputs/baseline.json ../inputs/holdouts.json '+mode],{cwd:repo,log:join(out,'suite.log'),seconds:2700});
+ const r=await runTool('limactl',['shell',id,'bash','-c','cd "$HOME/evaluator-template/evaluation" && node restricted-suite.mjs ../inputs/target.json ../inputs/baseline.json ../inputs/holdouts.json '+mode+' '+(profile==='main-final'?'5':mode==='baseline'?'1':'2')],{cwd:repo,log:join(out,'suite.log'),seconds:2700});
  checks.push({name:'suite',...r});
  // Even incomplete suites may have useful logs; export before reporting failure.
  await shell('pack','cd "$HOME/evaluator-template/evaluation" && tar -cf '+guest+'/reports.tar artifacts package-lock.json');
@@ -84,6 +84,7 @@ try{
  await shell('stage-summary','cp "$HOME/evaluator-template/evaluation/artifacts/suite-summary.json" '+guest+'/suite-summary.json');
  await step('export-summary','limactl',['copy','--backend=scp',id+':'+guest+'/suite-summary.json',join(out,'suite-summary.json')]);
  suite=JSON.parse(await readFile(join(out,'suite-summary.json'),'utf8'));
+ if(suite.lighthouse_repeats_per_profile!==(profile==='main-final'?5:mode==='baseline'?1:2))throw Error('Repeat configuration mismatch');
  if(suite.snapshot_sha256!==expectedHash)throw Error('Evaluation snapshot mismatch');
  if(r.status!=='completed'||suite.error||mode==='baseline'&&!suite.baseline_ready)throw Error('Evaluation incomplete; reports retained');
 }catch(e){error=String(e)}
