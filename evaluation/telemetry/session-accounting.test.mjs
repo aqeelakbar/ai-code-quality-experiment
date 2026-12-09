@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {reconcile} from './session-accounting.mjs';
+const usage=(i,c,o,r=0)=>({input_tokens:i,cached_input_tokens:c,cache_write_input_tokens:0,output_tokens:o,reasoning_output_tokens:r,total_tokens:i+o});
+const meta=(phase,mode,u)=>({phase,mode,thread_id:'fixture',exit:{code:0},raw_completed_turn_usage:[u],wall_seconds:1});
+const record=(total,last)=>({type:'event_msg',payload:{type:'token_count',info:{total_token_usage:total,last_token_usage:last,last_usage_includes_reasoning:true}}});
+const a=usage(100,80,5),b=usage(220,180,15,2);
+const m=[meta('implementation','fresh',a),meta('remediation','resume',b)];
+const r=[record(a,a),record(b,usage(120,100,10,2))];
+test('reconcile fresh and resumed boundaries and request increments',()=>{assert.deepEqual(reconcile(m,r).map(x=>[x.total_tokens,x.recorded_usage_increments]),[[105,1],[130,1]])});
+test('duplicate unchanged counters do not add requests',()=>assert.equal(reconcile(m,[r[0],r[0],r[1]])[0].recorded_usage_increments,1));
+test('missing evidence, incomplete phases and extra usage fail closed',()=>{assert.throws(()=>reconcile(m,[r[0]]));assert.throws(()=>reconcile([{...m[0],exit:{code:1}}],r));assert.throws(()=>reconcile(m,[...r,record(usage(221,180,15,2),usage(1,0,0))]));assert.throws(()=>reconcile(m,[r[0],record(b,usage(1,0,0))]))});
