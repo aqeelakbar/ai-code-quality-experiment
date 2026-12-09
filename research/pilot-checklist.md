@@ -16,3 +16,6 @@ Operator supplied a successful output from disposable-pilot.mjs at commit 02ab25
 CI for the automated recorder/session accounting commit passed: https://github.com/aqeelakbar/ai-code-quality-experiment/actions/runs/48288787658. Next gates: verify isolation and tool/network boundaries, complete evaluator and holdouts, lock dependencies, establish budgets, then run four feature pilots. Do not start the main experiment.
 
 Application pilot preparation now has a no-model-call command (node experiment/prepare.mjs). It generates a private baseline, pilot lockfile candidate, paired prompts, seeded schedule and hashes. It does not authorise execution or verify isolation. See experiment/README.md.
+
+## Application preparation verified
+Operator reported successful preparation from commit 553acd0c628bc72a46f250a87a836b01ec039fb3: dependencies installed, pilot allocation C01/D01/A01/B01, paired prompt hashes match. Preserve the original local manifest and allocation; no model calls or feature execution occurred. CI passed: https://github.com/aqeelakbar/ai-code-quality-experiment/actions/runs/48290518749. Isolation remains false and manifest remains unauthorised. Added a synthetic local isolation diagnostic; not a complete isolation attestation.
