@@ -56,3 +56,8 @@ functional,tests_passed
 functional,tests_failed
 functional,regressions
 functional,acceptance_status
+browser,chart_ready_ms
+browser,product_request_count
+browser,distribution_request_count
+functional,distribution_count_mismatches
+functional,partial_failure_isolation

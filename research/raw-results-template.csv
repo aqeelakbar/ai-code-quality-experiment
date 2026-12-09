@@ -1,1 +1,1 @@
-run_id,condition,snapshot,device_profile,cache_state,repeat,metric,value,unit,status,evidence_path,notes
+run_id,condition,snapshot,scenario_id,device_profile,cache_state,repeat,metric,value,unit,status,evidence_path,notes

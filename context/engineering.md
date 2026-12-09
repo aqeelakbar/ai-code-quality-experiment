@@ -12,3 +12,6 @@ Use native interactive elements with visible focus; meaningful names; logical ke
 
 ## API
 GET /api/products returns {products}; fixture size and delay controlled by URL query, fail=1 returns 503. Preserve the overview, about dialog and error recovery. Do not modify fixture to improve benchmark results.
+
+## Distribution
+fetchDistribution in src/api.ts returns category-level active/archived counts for the entire catalogue. The chart uses its own request and failure controls; see starter-app/README.md. Reuse Card, Status and ErrorState where appropriate. Keep catalogue filters separate from the chart's scope. Existing primitives provide no chart component; a new visualisation is legitimate. Consider dependency cost and accessible exact values; choose an implementation appropriate to the requirement.

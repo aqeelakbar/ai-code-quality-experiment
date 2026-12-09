@@ -2,7 +2,7 @@
 Exploratory comparison of three AI-assisted development workflows, using one model and an identical starting application. No composite grades or rankings.
 
 ## Status
-Protocol v1.1; catalogue baseline implemented, not yet verified or frozen. No experimental runs yet.
+Protocol v1.2; catalogue baseline implemented, not yet verified or frozen. No experimental runs yet.
 
 ## Structure
 - research/: protocol and metrics
@@ -14,3 +14,6 @@ Protocol v1.1; catalogue baseline implemented, not yet verified or frozen. No ex
 ## Getting started
 cd starter-app; npm install; npm test; npm run build; npm run preview.
 See starter-app/README.md for fixture settings. Do not start the main experiment until dependency lockfile, build, browser checks, independent holdout evaluation, performance budgets and telemetry are verified. Pilot runs are excluded.
+
+## Scope boundary
+One catalogue feature set and one distribution chart. The baseline supplies the chart data endpoint but not the visualisation. No further feature expansion before the pilot.

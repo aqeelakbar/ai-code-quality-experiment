@@ -1,4 +1,4 @@
-# Protocol v1.1 — draft for pilot
+# Protocol v1.2 — draft for pilot
 
 ## Question
 How does the way we work with AI affect delivery time, token consumption, code quality, reuse, accessibility and runtime performance?
@@ -23,3 +23,6 @@ Successful production build; core functional requirements and regression tests p
 
 ## Reporting
 Per-run raw data, median, min/max, missingness, acceptance rate, paired initial/final changes within runs and descriptive differences across conditions. Qualitative observations backed by excerpts. No universal claims from one task and five runs per condition. Preserve prompts, logs (redact secrets), commits/diffs, timings, token usage, reports and screenshots. Report limitations and negative findings.
+
+## Bounded scope addition
+One product distribution bar chart, supplied by an independently delayed and independently failing endpoint. Chart scope is full catalogue, not filtered results. The fixture supplies counts but not the chart UI. The common brief is identical for all conditions. Keep existing dataset and products API; no additional dashboards, chart types, backend services or models. Evaluate chart accuracy, accessibility, added dependencies, request count and independent readiness. Primary Lighthouse scenario uses 1000 products, product delay 300 ms and chart delay 1000 ms. Targeted checks: slow chart (3000 ms), chart failure and retry, product failure with chart success, and scale at 10000 products. No full Cartesian product of scenarios. Record chart readiness and catalogue readiness separately; report missing values on failure. All thresholds and scenarios must be frozen after pilot.
