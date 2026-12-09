@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-09",
+  "source": "operator-reported targeted integration preflight",
+  "execution_commit": "e18e03b21e648b477a6d3ea527ff0d458fff03ee",
+  "status": "integration_preflight_passed",
+  "checks": [
+    {
+      "name": "plan",
+      "exit_code": 0
+    },
+    {
+      "name": "clone-evaluator",
+      "exit_code": 0
+    },
+    {
+      "name": "transfer-boundary",
+      "exit_code": 0
+    },
+    {
+      "name": "evaluator-boundary",
+      "exit_code": 0
+    },
+    {
+      "name": "stop-evaluator",
+      "exit_code": 0
+    },
+    {
+      "name": "clone-agent",
+      "exit_code": 0
+    },
+    {
+      "name": "agent-tools",
+      "exit_code": 0
+    },
+    {
+      "name": "stop-agent",
+      "exit_code": 0
+    }
+  ],
+  "model_calls": 0,
+  "feature_execution_authorised": false,
+  "main_execution_authorised": false,
+  "isolation_verified": false,
+  "limitations": "Synthetic controller boundary and tool configuration checks only; no generated application or actual feature prompt executed. Full tool policy and evaluator execution path require review."
+}
