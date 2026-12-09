@@ -6,6 +6,7 @@ import {randomBytes,createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {verify} from './snapshot.mjs';
 import {verifyPlan,pilotBudgets} from './run-plan.mjs';
+import {mainPlan} from './main-plan.mjs';
 const [input,condition,ticket,...rest]=process.argv.slice(2);
 if(!input||!condition||!ticket||rest.length)throw Error('Internal runner: use pilot-runner.mjs');
 const root=await realpath(resolve(input)),repo=fileURLToPath(new URL('../',import.meta.url));
@@ -13,8 +14,14 @@ const policyOnly=condition==='--policy-check';
 const approval=policyOnly?null:JSON.parse(await readFile(ticket,'utf8'));
 const m=JSON.parse(await readFile(join(root,'manifest.json'),'utf8'));
 const prompts=Object.fromEntries(await Promise.all(['A','B','C','D','validation'].map(async c=>[c,await readFile(join(root,'prompts',c+'.txt'),'utf8')])));
-const run=verifyPlan(m,prompts).find(r=>r.id===condition);
-if(!policyOnly&&(!run||approval.status!=='pilot_authorised'||approval.id!==condition||approval.initial_prompt_sha256!==run.initial_prompt_sha256||resolve(ticket)!==join(root,'pilot-runs',condition,'ticket.json')))throw Error('Invalid pilot authorisation');
+const main=/^M-[ABCD]0[1-5]$/.test(condition);
+const run=(main?mainPlan(m,prompts):verifyPlan(m,prompts)).find(r=>r.id===condition);
+if(!policyOnly&&(!run||approval.status!==(main?'main_authorised':'pilot_authorised')||approval.id!==condition||approval.initial_prompt_sha256!==run.initial_prompt_sha256||resolve(ticket)!==join(root,main?'main-runs':'pilot-runs',condition,'ticket.json')))throw Error('Invalid pilot authorisation');
+if(main){
+ const freeze=await readFile(join(root,'main-control','freeze.json'));
+ const digest=createHash('sha256').update(freeze).digest('hex');
+ if(approval.freeze_sha256!==digest)throw Error('Main freeze mismatch');
+}
 const out=policyOnly?resolve(ticket):join(dirname(ticket),'implementation'),id='ai-exp-pilot-'+randomBytes(4).toString('hex'),guest='/tmp/'+id;
 await mkdir(out,{mode:0o700});
 const checks=[],snapshots={},phases=[];let telemetry=null,attempted=false,error=null,phaseAttempts=0;
