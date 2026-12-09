@@ -1,0 +1,4 @@
+phase,elapsed_s,input_tokens,cached_input_tokens,output_tokens,reasoning_output_tokens,cache_write_input_tokens,turn_completed,saved_change,usage_semantics
+initial,17.932,117256,97152,369,0,0,true,true,unverified
+remediation,22.409,190417,168448,1167,17,0,true,false,unverified
+retry,16.534,292717,267776,1600,17,0,true,true,unverified
