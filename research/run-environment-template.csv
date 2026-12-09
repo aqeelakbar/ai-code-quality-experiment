@@ -1,0 +1,1 @@
+run_id,block,order,phase,started_utc,ended_utc,baseline_sha,prompt_sha,context_sha,cli_version,requested_model,reported_model,reasoning_effort,config_sha,os,node_version,browser_version,hardware_id,dependency_lock_sha,wall_budget_s,exit_status,provider_error,cache_usage_status,compaction_status,compaction_evidence,background_load_notes,deviation_notes

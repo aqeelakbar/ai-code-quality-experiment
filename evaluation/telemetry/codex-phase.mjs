@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve,relative,isAbsolute} from 'node:path';
 import {performance} from 'node:perf_hooks';
+import {createHash} from 'node:crypto';
 const [workspace,promptFile,evidenceDir,phase,model,effort,mode,session]=process.argv.slice(2);
 if(!workspace||!promptFile||!evidenceDir||!['implementation','remediation'].includes(phase)||!model||!effort||!['fresh','resume'].includes(mode)||(mode==='resume'&&!session))throw new Error('Usage: codex-phase.mjs WORKSPACE PROMPT EVIDENCE PHASE MODEL EFFORT fresh|resume [SESSION_ID]');
 if((phase==='implementation')!==(mode==='fresh'))throw new Error('Implementation must start fresh; remediation must resume explicit session');
@@ -20,7 +21,9 @@ const result=await new Promise(ok=>{const p=spawn('codex',args,{cwd,stdio:['pipe
 const elapsed=(performance.now()-t0)/1000;
 await writeFile(resolve(out,phase+'.stdout.jsonl'),stdout,{flag:'wx',mode:0o600});await writeFile(resolve(out,phase+'.stderr.log'),stderr,{flag:'wx',mode:0o600});
 const events=[],parseErrors=[];for(const line of stdout.split(/\r?\n/).filter(Boolean)){try{events.push(JSON.parse(line))}catch{parseErrors.push(line)}}
+const messages=events.filter(e=>e.type==='item.completed'&&e.item?.type==='agent_message'&&typeof e.item.text==='string').map(e=>({id:e.item.id??null,text:e.item.text}));
+await writeFile(resolve(out,phase+'.agent-messages.json'),JSON.stringify({status:messages.length?'observed':'not_observed',messages,final_message_candidate:messages.at(-1)??null,note:'Last observed agent message is a candidate only; verify against raw events and completion status.'},null,2),{flag:'wx',mode:0o600});
 const turns=events.filter(e=>e.type==='turn.completed').map(e=>e.usage);
-const report={phase,mode,requested_model:model,reasoning_effort:effort,cli_version:version,started,ended:new Date().toISOString(),wall_seconds:elapsed,exit:result,spawn_error:spawnError,thread_id:events.find(e=>e.type==='thread.started')?.thread_id??session??null,raw_completed_turn_usage:turns,usage_semantics:'unverified',model_calls:null,cost:null,completed_items:events.filter(e=>e.type==='item.completed').map(e=>({id:e.item?.id,type:e.item?.type})),parse_error_count:parseErrors.length};
+const report={phase,mode,requested_model:model,reasoning_effort:effort,cli_version:version,started,ended:new Date().toISOString(),wall_seconds:elapsed,exit:result,spawn_error:spawnError,thread_id:events.find(e=>e.type==='thread.started')?.thread_id??session??null,raw_completed_turn_usage:turns,prompt_sha256:createHash('sha256').update(prompt).digest('hex'),prompt_bytes:Buffer.byteLength(prompt),agent_message_count:messages.length,compaction_status:'not_assessed',usage_semantics:'unverified',model_calls:null,cost:null,completed_items:events.filter(e=>e.type==='item.completed').map(e=>({id:e.item?.id,type:e.item?.type})),parse_error_count:parseErrors.length};
 await writeFile(resolve(out,phase+'.metadata.json'),JSON.stringify(report,null,2),{flag:'wx',mode:0o600});
 if(result.code!==0||turns.length!==1||parseErrors.length)process.exitCode=1;
