@@ -46,6 +46,11 @@ jobs:
         if: always()
         working-directory: evaluation
         run: npm run static
+      - name: Runtime baseline smoke test
+        working-directory: evaluation
+        env:
+          EVALUATION_MODE: baseline
+        run: npm run runtime
       - name: Lighthouse smoke test
         if: success()
         working-directory: evaluation

@@ -6,7 +6,8 @@
     "baseline": "playwright test baseline.spec.mjs",
     "feature": "playwright test feature.spec.mjs",
     "performance": "node performance.mjs",
-    "static": "node static.mjs"
+    "static": "node static.mjs",
+    "runtime": "node runtime.mjs"
   },
   "dependencies": {
     "@playwright/test": "1.51.1",
