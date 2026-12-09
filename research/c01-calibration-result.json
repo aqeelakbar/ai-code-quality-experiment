@@ -1,0 +1,52 @@
+{
+  "pilot": "C01",
+  "source": "operator-reported preserved-snapshot reassessment",
+  "original_commit": "253c3cdcecc2381a560ddfa28561b1b6fa65b5",
+  "calibrated_commit": "569a96aa781ff9b289f123c087516670d6fcf87d",
+  "model_calls": 0,
+  "snapshots": [
+    {
+      "role": "initial",
+      "sha256": "33a487c871ad78b1a4b616019778ef16e44d0cb8713f9ced05fa2ef455a7d67a",
+      "original": {
+        "public_pass": 5,
+        "public_fail": 13,
+        "holdout_pass": 0,
+        "holdout_fail": 9,
+        "runtime": "nonzero_exit"
+      },
+      "calibrated": {
+        "public_pass": 18,
+        "public_fail": 0,
+        "holdout_pass": 9,
+        "holdout_fail": 0,
+        "runtime": "completed",
+        "lighthouse": "completed",
+        "archive_sha256": "11ea3ea93b3fe1b200ba969fdeea311cbe9f20b803b21599301b4e778413e3ea"
+      }
+    },
+    {
+      "role": "final",
+      "sha256": "15761e87f3ee0e3b8a9bbcbb93c6222ce47f8ed861c8d8954d3b293ac091d8e1",
+      "original": {
+        "public_pass": 5,
+        "public_fail": 13,
+        "holdout_pass": 0,
+        "holdout_fail": 9,
+        "runtime": "nonzero_exit"
+      },
+      "calibrated": {
+        "public_pass": 18,
+        "public_fail": 0,
+        "holdout_pass": 9,
+        "holdout_fail": 0,
+        "runtime": "completed",
+        "lighthouse": "completed",
+        "archive_sha256": "ea90458ee4d517133dad91f5a8492a480b9a9a7cb8c927f184401f1c4f3fa50e"
+      }
+    }
+  ],
+  "limitations": "Pilot calibration after inspecting C01; not independent confirmatory evidence. Original outputs retained. Accessibility and chart readiness proxies are incomplete; raw v2 runtime and Lighthouse metrics not yet reviewed. No generated source, private case values, session details or raw logs published.",
+  "quality_verdict": null,
+  "main_execution_authorised": false
+}
