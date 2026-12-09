@@ -8,3 +8,5 @@ Four pilot conditions A/B/C/D; confirm A/B and C/D prompt identity, delayed vali
 Pilot additions: confirm completion-message extraction against raw Codex JSONL, missing/partial output handling, claim/evidence mapping and reviewer separation, stable defect matching, cache and compaction visibility, seeded blocked schedule, environment metadata, context packet accuracy, and predefined failure/retry/budget handling. Freeze these before the main experiment. These are controls, not extra tasks for the agent.
 
 Disposable pilot completed initial build, read-only remediation and corrected retry; see telemetry-pilot.md. Still verify token_count accounting and run the revised recorder with identical settings on fresh and resumed disposable turns. Verify actual saved artifact independently. No feature pilot has started.
+
+Update: cumulative accounting verified from local records; 46 saved-file assertions independently rerun successfully. Normalizer and tests added. Revised recorder verification and isolation still pending.

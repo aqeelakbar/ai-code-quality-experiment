@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
+      - name: Telemetry normalization tests
+        run: node --test evaluation/telemetry/cumulative-usage.test.mjs
       - name: Install starter
         working-directory: starter-app
         run: npm install --no-audit --no-fund
