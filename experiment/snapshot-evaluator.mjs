@@ -9,7 +9,7 @@ import {verify} from './snapshot.mjs';
 import {validateCases} from './private-cases.mjs';
 import {runTool} from '../evaluation/tool-process.mjs';
 const [input,template,snapshotFile,output,mode,expectedHash,profile='pilot',...rest]=process.argv.slice(2);
-if(!input||!template||!/^ai-[a-z0-9-]+$/.test(template)||template==='ai-experiment'||!snapshotFile||!output||!['baseline','feature'].includes(mode)||!/^[a-f0-9]{64}$/.test(expectedHash||'')||!['pilot','main-initial','main-final','main-baseline'].includes(profile)||(profile==='main-baseline'&&mode!=='baseline')||(profile.startsWith('main-')&&profile!=='main-baseline'&&mode!=='feature')||rest.length)throw Error('Internal runner: use pilot-runner.mjs');
+if(!input||!template||!/^ai-[a-z0-9-]+$/.test(template)||template==='ai-experiment'||!snapshotFile||!output||!['baseline','feature'].includes(mode)||!/^[a-f0-9]{64}$/.test(expectedHash||'')||!['pilot','main-initial','main-final','main-baseline','followup'].includes(profile)||(profile==='main-baseline'&&mode!=='baseline')||(profile.startsWith('main-')&&profile!=='main-baseline'&&mode!=='feature')||(profile==='followup'&&mode!=='feature')||rest.length)throw Error('Internal runner: use pilot-runner.mjs');
 const root=await realpath(resolve(input)),repo=fileURLToPath(new URL('../',import.meta.url)),out=resolve(output);
 if(!out.startsWith(root+sep))throw Error('Output must be private');
 const parent=await realpath(resolve(out,'..'));
@@ -47,7 +47,7 @@ try{
  await writeFile(join(stage,'inputs','target.json'),target.raw,{mode:0o600});
  await writeFile(join(stage,'inputs','baseline.json'),baseline.raw,{mode:0o600});
  await writeFile(join(stage,'inputs','holdouts.json'),cases,{mode:0o600});
- for(const name of ['playwright.config.cjs','baseline.spec.cjs','feature.spec.cjs','holdouts.spec.cjs','controls.mjs','fixture-oracle.mjs','static.mjs','eslint.config.mjs','runtime.mjs','performance.mjs','tool-process.mjs','restricted-suite.mjs'])await copyFile(join(repo,'evaluation',name),join(stage,'evaluation',name));
+ for(const name of ['playwright.config.cjs','baseline.spec.cjs','feature.spec.cjs','holdouts.spec.cjs','controls.mjs','fixture-oracle.mjs','static.mjs','eslint.config.mjs','runtime.mjs','performance.mjs','tool-process.mjs','restricted-suite.mjs','improvement.mjs'])await copyFile(join(repo,'evaluation',name),join(stage,'evaluation',name));
  for(const name of ['snapshot.mjs','restore-snapshot.mjs','private-cases.mjs'])await copyFile(join(repo,'experiment',name),join(stage,'experiment',name));
  const archive=join(out,'input.tar');await step('archive','tar',['-cf',archive,'-C',stage,'.']);
  const digest=await fileHash(archive);
@@ -72,7 +72,7 @@ try{
   'iptables --version','ip6tables --version'
  ].join('\n'),{seconds:300});
  console.log('=== isolated evaluation suite ===');
- const r=await runTool('limactl',['shell',id,'bash','-c','cd "$HOME/evaluator-template/evaluation" && node restricted-suite.mjs ../inputs/target.json ../inputs/baseline.json ../inputs/holdouts.json '+mode+' '+(profile==='main-final'?'5':mode==='baseline'?'1':'2')],{cwd:repo,log:join(out,'suite.log'),seconds:2700});
+ const r=await runTool('limactl',['shell',id,'bash','-c','cd "$HOME/evaluator-template/evaluation" && node restricted-suite.mjs ../inputs/target.json ../inputs/baseline.json ../inputs/holdouts.json '+mode+' '+(profile==='main-final'?'5':mode==='baseline'?'1':'2')+(profile==='followup'?' followup':'')],{cwd:repo,log:join(out,'suite.log'),seconds:2700});
  checks.push({name:'suite',...r});
  // Even incomplete suites may have useful logs; export before reporting failure.
  await shell('pack','cd "$HOME/evaluator-template/evaluation" && tar -cf '+guest+'/reports.tar artifacts package-lock.json');
