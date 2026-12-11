@@ -4,6 +4,8 @@ import {search,productsTable,productNames,chartContent} from './controls.mjs';
 import {expectedProducts,expectedDistribution} from './fixture-oracle.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const base=process.env.TARGET_URL||'http://127.0.0.1:4173';
+// Agent workspace uses a hermetic browser; evaluator uses its preinstalled browser.
+if(import.meta.url.includes('/.prevention-check/'))process.env.PLAYWRIGHT_BROWSERS_PATH ||= '0';
 const browser=await chromium.launch();
 await mkdir('artifacts/improvement',{recursive:true});
 const rows=[];
