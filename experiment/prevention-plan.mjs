@@ -24,6 +24,6 @@ export function intervention(c){
  if(c==='B'||c==='F'){files['src/useRecoveryFocus.ts']=hook;extra+='\nA reusable recovery-focus hook is available in src/useRecoveryFocus.ts; use it where appropriate.\n'}
  if(c==='C'||c==='F')extra+='\nEngineering guidance:\n'+guidelines;
  if(c==='D'||c==='F')extra+='\nFeature acceptance criteria:\n'+acceptance;
- if(c==='E'||c==='F')extra+='\nAn executable development check is available. Run node .prevention-check/retry.mjs from the application root after starting the preview at http://127.0.0.1:4173. Use its observations to validate the implementation. Do not edit supplied checks.\n';
+ if(c==='E'||c==='F')extra+='\nAn executable development check is available. Run node .prevention-check/retry.mjs from the application root to request an isolated browser evaluation of the current workspace. Wait for its result before editing. Up to two evaluations are available within the same 600-second implementation budget; no local server or network access is needed. Use the feedback if useful. Do not edit the supplied client.\n';
  return {files,extra,tests:c==='E'||c==='F'};
 }
