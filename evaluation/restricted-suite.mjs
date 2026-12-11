@@ -9,7 +9,7 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {homedir,userInfo} from 'node:os';
 const [snapshotFile,baselineFile,holdoutFile,mode,repeats=mode==='baseline'?'1':'2',purpose='original',...rest]=process.argv.slice(2);
-if(!snapshotFile||!baselineFile||!holdoutFile||!['baseline','feature'].includes(mode)||!(mode==='baseline'?['1']:['2','5']).includes(repeats)||!['original','followup'].includes(purpose)||(purpose==='followup'&&mode!=='feature')||rest.length)throw Error('Usage: restricted-suite.mjs SNAPSHOT TRUSTED_BASELINE PRIVATE_CASES baseline|feature');
+if(!snapshotFile||!baselineFile||!holdoutFile||!['baseline','feature'].includes(mode)||!(mode==='baseline'?['1']:['2','5']).includes(repeats)||!['original','followup','prevention','prevention-calibration'].includes(purpose)||(purpose!=='original'&&mode!=='feature')||rest.length)throw Error('Usage: restricted-suite.mjs SNAPSHOT TRUSTED_BASELINE PRIVATE_CASES baseline|feature');
 const evaluation=fileURLToPath(new URL('./',import.meta.url)),home=homedir(),controller=userInfo().username;
 const base='/var/lib/experiment-target',ns='experiment-evaluation',target=join(base,'target'),analysis=join(base,'analysis'),tools='/opt/experiment-static';
 const artifacts=join(evaluation,'artifacts');
@@ -164,7 +164,10 @@ try{
  }
  const ready=built&&loopback(4173);
  steps.push({name:'preview',status:ready?'completed':'not_assessed',reason:ready?null:'build or preview unavailable'});await journal();
- if(ready&&purpose==='followup'){
+ if(ready&&purpose==='prevention-calibration'){
+  const d=await runController('development-calibration',node,[join(evaluation,'prevention-development-check.mjs')],180);
+  if(!['completed','nonzero_exit'].includes(d.status))throw Error('Development calibration infrastructure failure');
+ }else if(ready&&purpose==='followup'){
   requirePass(await runController('improvement',node,[join(evaluation,'improvement.mjs')],180));
  }else if(ready){
   const label=mode==='baseline'?'baseline':'feature';
@@ -175,7 +178,9 @@ try{
    clean=(await readBrowserResult(h,'holdouts'))&&clean;
   }
   // Ordinary assertion findings are evidence, not infrastructure failures; still measure performance.
-  if(clean){
+  if(clean&&purpose==='prevention'){
+   requirePass(await runController('improvement',node,[join(evaluation,'improvement.mjs')],180));
+  }else if(clean){
    await runController('runtime',node,[join(evaluation,'runtime.mjs')],180);
    const browser=checked(node,['-e','console.log(require("@playwright/test").chromium.executablePath())']);
    await runController('lighthouse',node,[join(evaluation,'performance.mjs')],300,{CHROME_PATH:browser});
