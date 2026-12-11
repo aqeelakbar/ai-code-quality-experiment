@@ -3,10 +3,10 @@ import {mkdir,writeFile,readFile,copyFile,lstat,realpath} from 'node:fs/promises
 import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes,createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+import {spawnSync,spawn} from 'node:child_process';
 import {verify} from './snapshot.mjs';
 import {verifyPlan,pilotBudgets} from './run-plan.mjs';
-import {mainPlan} from './main-plan.mjs';
+import {hookControl,negativeHash} from './prevention-hook-control.mjs';
 const [input,condition,ticket,...rest]=process.argv.slice(2);
 if(!input||!condition||!ticket||rest.length)throw Error('Internal runner: use pilot-runner.mjs');
 const root=await realpath(resolve(input)),repo=fileURLToPath(new URL('../',import.meta.url));
@@ -14,18 +14,18 @@ const policyOnly=condition==='--policy-check';
 const approval=(policyOnly||condition==='--provision-check')?null:JSON.parse(await readFile(ticket,'utf8'));
 const m=JSON.parse(await readFile(join(root,'manifest.json'),'utf8'));
 const prompts=Object.fromEntries(await Promise.all(['A','B','C','D','validation'].map(async c=>[c,await readFile(join(root,'prompts',c+'.txt'),'utf8')])));
-const preparedRaw=await readFile(join(root,'prevention-v1','prepared.json'));
+const preparedRaw=await readFile(join(root,'prevention-v2','prepared.json'));
 const prepared=JSON.parse(preparedRaw);
 const calibrationOnly=condition==='--provision-check';
 const run=prepared.plan.find(r=>r.id===condition);
 const arm=calibrationOnly?prepared.inputs.F:run?prepared.inputs[run.condition]:null;
 if(!policyOnly&&!calibrationOnly){
- const gate=JSON.parse(await readFile(join(root,'prevention-v1','ready.json'),'utf8'));
- if(gate.status!=='prevention_ready'||gate.prepared_sha256!==createHash('sha256').update(preparedRaw).digest('hex')||!run||approval.status!=='prevention_authorised'||approval.id!==condition||approval.prepared_sha256!==gate.prepared_sha256||resolve(ticket)!==join(root,'prevention-v1','runs',condition,'ticket.json'))throw Error('Invalid prevention authorisation');
+ const gate=JSON.parse(await readFile(join(root,'prevention-v2','ready.json'),'utf8'));
+ if(gate.status!=='prevention_ready'||gate.prepared_sha256!==createHash('sha256').update(preparedRaw).digest('hex')||!run||approval.status!=='prevention_authorised'||approval.id!==condition||approval.prepared_sha256!==gate.prepared_sha256||resolve(ticket)!==join(root,'prevention-v2','runs',condition,'ticket.json'))throw Error('Invalid prevention authorisation');
 }
 const out=(policyOnly||calibrationOnly)?resolve(ticket):join(dirname(ticket),'implementation'),id='ai-exp-prevention-'+randomBytes(4).toString('hex'),guest='/tmp/'+id;
 await mkdir(out,{mode:0o700});
-const checks=[],snapshots={},phases=[];let telemetry=null,attempted=false,error=null,phaseAttempts=0;
+const checks=[],snapshots={},phases=[];let telemetry=null,attempted=false,error=null,phaseAttempts=0,broker=null,brokerExit=null;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function step(name,bin,args,{seconds=180,expected=[0]}={}){
  console.log('=== '+name+' ===');
@@ -74,6 +74,16 @@ async function toolPolicy(){
   'curl --noproxy "*" --resolve "example.com:443:$ip" -fsSI --max-time 10 https://example.com >/dev/null',
   'codex -c \'sandbox_mode="workspace-write"\' -c \'sandbox_workspace_write.network_access=false\' sandbox -- bash -c \'set +e; curl --noproxy "*" -sSI --max-time 5 https://example.com >/dev/null; dns=$?; curl --noproxy "*" --resolve "example.com:443:$1" -sSI --max-time 5 https://example.com >/dev/null; direct=$?; case "$dns" in 6|7|28) ;; *) exit 1;; esac; case "$direct" in 7|28) ;; *) exit 1;; esac\' bash "$ip"'
  ].join('\n'));
+}
+function startBroker(label){
+ if(broker)throw Error('Broker already active');
+ broker=spawn(process.execPath,[join(repo,'experiment/prevention-broker.mjs'),root,prepared.template,id,guest,join(out,label),repo],{cwd:repo,stdio:'inherit'});
+ brokerExit=new Promise(resolve=>{broker.once('error',e=>resolve({error:String(e)}));broker.once('close',(code,signal)=>resolve({code,signal}))});
+}
+async function stopBroker(){
+ if(!broker)return;
+ broker.kill('SIGTERM');const result=await brokerExit;broker=null;
+ if(result.error||result.code!==0)throw Error('Feedback broker did not stop cleanly: '+JSON.stringify(result));
 }
 async function phase(label,body,budget,session=null){
  const local=join(out,label+'.prompt.txt');await writeFile(local,body,{flag:'wx',mode:0o600});
@@ -130,14 +140,32 @@ try{
  }
  if(arm.tests){
   await shell('check-dir','mkdir -p '+guest+'/workspace/.prevention-check');
-  for(const [source,dest] of [['prevention-development-check.mjs','retry.mjs'],['controls.mjs','controls.mjs'],['fixture-oracle.mjs','fixture-oracle.mjs']])await upload('development-'+dest,join(repo,'evaluation',source),guest+'/workspace/.prevention-check/'+dest);
-  // Tooling is installed only from a trusted pinned dependency before the model starts.
-  await shell('install-development-browser','set -e; cd '+guest+'/workspace/.prevention-check; printf \'{"private":true,"type":"module","dependencies":{"@playwright/test":"1.51.1"}}\' > package.json; npm install --ignore-scripts --no-audit --no-fund; PLAYWRIGHT_BROWSERS_PATH=0 ./node_modules/.bin/playwright install chromium',{seconds:300});
-  // Probe browser launch and local HTTP inside the same workspace sandbox; do not relax network policy.
-  await shell('development-browser-probe',servicePrefix('experiment-dev-probe',60,guest+'/workspace')+' /usr/local/bin/codex -c \'sandbox_mode="workspace-write"\' -c \'sandbox_workspace_write.network_access=false\' sandbox -- bash -c \'cd .prevention-check; PLAYWRIGHT_BROWSERS_PATH=0 node --input-type=module -e "import {chromium} from \\\"@playwright/test\\\"; import http from \\\"node:http\\\"; const s=http.createServer((q,r)=>r.end(\\\"ok\\\")); await new Promise(r=>s.listen(4173,\\\"127.0.0.1\\\",r)); const b=await chromium.launch(); try { const p=await b.newPage(); await p.goto(\\\"http://127.0.0.1:4173\\\"); if(await p.locator(\\\"body\\\").innerText()!==\\\"ok\\\")throw Error(\\\"probe failed\\\"); } finally {await b.close();s.close();}"\'',{seconds:90});
+  await upload('development-client',join(repo,'experiment','prevention-client.mjs'),guest+'/workspace/.prevention-check/retry.mjs');
+ }
+ if(calibrationOnly){
+  // Run actual file client under unchanged sandbox policy on a known bad snapshot,
+  // then on the same snapshot with the supplied recovery hook integrated.
+  const raw=JSON.parse(await readFile(join(root,'main-runs','M-C01','implementation','initial.json'),'utf8'));
+  if(verify(raw).sha256!==negativeHash)throw Error('Negative control hash mismatch');
+  await upload('transfer-restore',join(repo,'experiment','restore-snapshot.mjs'),guest+'/restore-snapshot.mjs');
+  for(const [label,snapshot,expected,exitCode] of [['negative',raw,'Fail',1],['hook',hookControl(raw),'Pass',0]]){
+   const local=join(out,label+'.json');await writeFile(local,JSON.stringify(snapshot),{flag:'wx',mode:0o600});
+   await upload('control-'+label,local,guest+'/'+label+'.json');
+   await shell('restore-'+label,'set -eu; mv '+guest+'/workspace '+guest+'/workspace-before-'+label+'; node '+guest+'/restore-snapshot.mjs '+guest+'/'+label+'.json '+guest+'/workspace; mkdir '+guest+'/workspace/.prevention-check');
+   await upload('client-'+label,join(repo,'experiment','prevention-client.mjs'),guest+'/workspace/.prevention-check/retry.mjs');
+   startBroker('feedback-'+label);
+   try{
+    const result=await shell('handoff-'+label,servicePrefix('experiment-handoff-'+label,260,guest+'/workspace')+' /usr/local/bin/codex -c \'sandbox_mode="workspace-write"\' -c \'sandbox_workspace_write.network_access=false\' sandbox -- /usr/local/bin/node .prevention-check/retry.mjs',{seconds:280,expected:[exitCode]});
+    const response=JSON.parse(result.stdout.trim());
+    if(response.verdict!==expected||response.snapshot_sha256!==verify(snapshot).sha256||response.checks?.length!==2||!response.checks.every(x=>x.status==='observed'&&x.recovery===true&&x.focus_continuity===(expected==='Pass')))throw Error('End-to-end handoff control mismatch '+label);
+    checks.push({name:label==='hook'?'hook-integration-calibration':'negative-handoff-calibration',exit_code:0,signal:null,error:null,snapshot_sha256:response.snapshot_sha256,elapsed_seconds:response.elapsed_seconds});
+   }finally{await stopBroker()}
+  }
  }
  if(!calibrationOnly){
- const initial=await phase('implementation',arm.prompt,prepared.budget_seconds);
+ if(arm.tests)startBroker('feedback');
+ try{await phase('implementation',arm.prompt,prepared.budget_seconds)}finally{await stopBroker()}
+
  if(phases.length===1&&phases.every(p=>p.completed)){
   try{
    await shell('account','node '+guest+'/session-accounting.mjs '+guest+'/evidence '+phases.map(p=>p.phase).join(' '));
@@ -150,6 +178,7 @@ try{
  }
 }catch(e){error=String(e)}
 finally{
+ if(broker)try{await stopBroker()}catch(e){error=[error,String(e)].filter(Boolean).join('; ')}
  if(attempted)try{await step('stop','limactl',['stop',id],{seconds:210})}catch(e){error=[error,String(e)].filter(Boolean).join('; ')}
  const report={status:(policyOnly||calibrationOnly)?(error?'policy_check_failed':'policy_check_passed'):(error?'implementation_incomplete':'implementation_captured'),id:condition,checks,snapshots,phases,telemetry,error,phase_attempts:phaseAttempts,main_execution_authorised:false,isolation_verified:false,limitations:'Requested and inspected tool configuration, tested shell routes and audited observed JSONL tool event types. Agent phases run in bounded systemd service control groups; the VM is stopped after each run. Hidden or unobserved provider tools and deliberate service escape are not attested. Partial evidence retained where export succeeds.'};
  await writeFile(join(out,'summary.json'),JSON.stringify(report,null,2),{flag:'wx',mode:0o600});
