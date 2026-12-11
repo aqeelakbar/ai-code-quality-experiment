@@ -8,8 +8,8 @@ import {mkdir,readFile,writeFile,lstat,chmod} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {homedir,userInfo} from 'node:os';
-const [snapshotFile,baselineFile,holdoutFile,mode,repeats=mode==='baseline'?'1':'2',...rest]=process.argv.slice(2);
-if(!snapshotFile||!baselineFile||!holdoutFile||!['baseline','feature'].includes(mode)||!(mode==='baseline'?['1']:['2','5']).includes(repeats)||rest.length)throw Error('Usage: restricted-suite.mjs SNAPSHOT TRUSTED_BASELINE PRIVATE_CASES baseline|feature');
+const [snapshotFile,baselineFile,holdoutFile,mode,repeats=mode==='baseline'?'1':'2',purpose='original',...rest]=process.argv.slice(2);
+if(!snapshotFile||!baselineFile||!holdoutFile||!['baseline','feature'].includes(mode)||!(mode==='baseline'?['1']:['2','5']).includes(repeats)||!['original','followup'].includes(purpose)||(purpose==='followup'&&mode!=='feature')||rest.length)throw Error('Usage: restricted-suite.mjs SNAPSHOT TRUSTED_BASELINE PRIVATE_CASES baseline|feature');
 const evaluation=fileURLToPath(new URL('./',import.meta.url)),home=homedir(),controller=userInfo().username;
 const base='/var/lib/experiment-target',ns='experiment-evaluation',target=join(base,'target'),analysis=join(base,'analysis'),tools='/opt/experiment-static';
 const artifacts=join(evaluation,'artifacts');
@@ -164,7 +164,9 @@ try{
  }
  const ready=built&&loopback(4173);
  steps.push({name:'preview',status:ready?'completed':'not_assessed',reason:ready?null:'build or preview unavailable'});await journal();
- if(ready){
+ if(ready&&purpose==='followup'){
+  requirePass(await runController('improvement',node,[join(evaluation,'improvement.mjs')],180));
+ }else if(ready){
   const label=mode==='baseline'?'baseline':'feature';
   const row=await runController('browser',node,[cli,'test',label+'.spec.cjs','--config',config],240,{EVAL_SUITE_LABEL:label});
   let clean=await readBrowserResult(row,label);
@@ -190,7 +192,7 @@ finally{
  await journal();
  const required=['trusted-cache-seed','boundary','feature-discovery','holdout-discovery','analysis-install','static','target-install','unit','build','preview','browser','runtime','lighthouse'];
  const baselineReady=mode==='baseline'&&!error&&required.every(n=>steps.some(s=>s.name===n&&s.status==='completed'))&&steps.find(s=>s.name==='browser')?.measurement_status==='completed';
- const report={status:error?'evaluation_infrastructure_error':'evaluation_recorded',mode,snapshot_sha256:sourceHash,steps,error,baseline_ready:baselineReady,lighthouse_repeats_per_profile:Number(env.REPEATS),quality_verdict:null,manual_review:'not_assessed',limitations:'Offline dependency policy; public test adapters provisional; static diagnostics can load target configuration and require review. Target and controller use separate users in a loopback-only namespace with target-originated connections denied. Tested boundaries are not comprehensive adversarial isolation; browser runs in disposable VM.'};
+ const report={status:error?'evaluation_infrastructure_error':'evaluation_recorded',mode,purpose,snapshot_sha256:sourceHash,steps,error,baseline_ready:baselineReady,lighthouse_repeats_per_profile:Number(env.REPEATS),quality_verdict:null,manual_review:'not_assessed',limitations:'Offline dependency policy; public test adapters provisional; static diagnostics can load target configuration and require review. Target and controller use separate users in a loopback-only namespace with target-originated connections denied. Tested boundaries are not comprehensive adversarial isolation; browser runs in disposable VM.'};
  await writeFile(join(artifacts,'suite-summary.json'),JSON.stringify(report,null,2),{flag:'wx',mode:0o600});
  console.log(JSON.stringify(report,null,2));
  if(error||(mode==='baseline'&&!baselineReady))process.exitCode=1;
