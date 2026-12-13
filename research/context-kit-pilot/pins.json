@@ -1,0 +1,52 @@
+{
+  "status": "proposed_not_authorised",
+  "kits": [
+    {
+      "condition": "B",
+      "repository": "thebuilderscollective/repo-ready-starter",
+      "commit": "6607003a1597ea8b8d15feeab8c854cd81b55647",
+      "license": "MIT",
+      "selected": [
+        "README.md",
+        "AGENTS.md",
+        "docs/product.md",
+        "docs/architecture.md",
+        "DESIGN.md",
+        "docs/evals.md",
+        "CONTRIBUTING.md",
+        "docs/prds/001-waitlist.md",
+        "LICENSE"
+      ]
+    },
+    {
+      "condition": "C",
+      "repository": "pinkpixel-dev/agent-context-kit",
+      "commit": "eddd2921646f8b1d6b0d3c9b341e54fb599852b9",
+      "license": "Apache-2.0",
+      "selected": [
+        "README.md",
+        "AGENTS_template.md",
+        "skills/project-context/SKILL.md",
+        "skills/project-context/templates/OVERVIEW.md",
+        "skills/project-context/templates/MEMORY.md",
+        "skills/project-context/templates/ERRORS.md",
+        "skills/clear-writing/SKILL.md",
+        "LICENSE"
+      ],
+      "additionalReferences": "Inventory and inspect all skill references before authorising"
+    },
+    {
+      "condition": "D",
+      "repository": "aqeelakbar/ai-code-quality-experiment",
+      "commit": "a0277f6a1d57129bba531bbc328369169847ca31",
+      "selected": [
+        "minimum-viable-context/templates/AGENTS.md",
+        "minimum-viable-context/templates/feature.md",
+        "minimum-viable-context/templates/decision.md",
+        "minimum-viable-context/adoption.md",
+        "minimum-viable-context/checklist.md"
+      ]
+    }
+  ],
+  "model_calls": 0
+}
